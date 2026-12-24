@@ -69,8 +69,11 @@ class _MkvPageState extends State<MkvPage> {
   }
 
   Future<void> _addPaths(List<String> paths) async {
-    final files = await expandPaths(paths,
-        extensions: videoExtensions, recursive: _recursive);
+    final files = await expandPaths(
+      paths,
+      extensions: videoExtensions,
+      recursive: _recursive,
+    );
     for (final path in files) {
       if (_entries.any((e) => e.path == path)) continue;
       final entry = _MkvEntry(path);
@@ -162,11 +165,17 @@ class _MkvPageState extends State<MkvPage> {
             final propedit = EngineLocator.locate(Engine.mkvpropedit);
             if (propedit == null) {
               throw EngineException(
-                  EngineError.engineMissing, '', 'mkvpropedit');
+                EngineError.engineMissing,
+                '',
+                'mkvpropedit',
+              );
             }
             if (_backup) {
-              final backupPath = uniqueOutputPath(dirName(entry.path),
-                  '${baseNameNoExt(entry.path)}-backup', 'mkv');
+              final backupPath = uniqueOutputPath(
+                dirName(entry.path),
+                '${baseNameNoExt(entry.path)}-backup',
+                'mkv',
+              );
               await File(entry.path).copy(backupPath);
               ctx.log('backup: $backupPath');
             }
@@ -178,16 +187,22 @@ class _MkvPageState extends State<MkvPage> {
             );
             // Re-identify to confirm the tags landed.
             final mkvmerge = EngineLocator.locate(Engine.mkvmerge)!;
-            final result =
-                await ProcessRunner.run(mkvmerge, ['-J', entry.path]);
-            final after =
-                parseMkvmergeIdentification(entry.path, result.stdout);
+            final result = await ProcessRunner.run(mkvmerge, [
+              '-J',
+              entry.path,
+            ]);
+            final after = parseMkvmergeIdentification(
+              entry.path,
+              result.stdout,
+            );
             for (var i = 0; i < edits.length; i++) {
               final track = after.tracks[i];
               if ((track.language ?? 'und') != edits[i].language &&
                   edits[i].tagsChanged) {
                 throw EngineException(
-                    EngineError.verifyFailed, 'track $i language');
+                  EngineError.verifyFailed,
+                  'track $i language',
+                );
               }
             }
             return entry.path;
@@ -232,10 +247,14 @@ class _MkvPageState extends State<MkvPage> {
                 );
               },
               verify: (tempPath) async {
-                final result =
-                    await ProcessRunner.run(mkvmerge, ['-J', tempPath]);
-                final out =
-                    parseMkvmergeIdentification(tempPath, result.stdout);
+                final result = await ProcessRunner.run(mkvmerge, [
+                  '-J',
+                  tempPath,
+                ]);
+                final out = parseMkvmergeIdentification(
+                  tempPath,
+                  result.stdout,
+                );
                 final expected =
                     edits.where((e) => e.include).length + subtitles.length;
                 return out.tracks.length == expected &&
@@ -259,20 +278,29 @@ class _MkvPageState extends State<MkvPage> {
         children: [
           Row(
             children: [
-              Text(tr('MKV 軌道編輯'),
-                  style: Theme.of(context).textTheme.titleLarge),
+              Text(
+                tr('MKV 軌道編輯'),
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
               HelpIcon(
-                  '只改語言、標題、預設/強制旗標時，直接改檔案裡的標籤，不重寫整個檔案，所以很快。過程中斷電有損壞風險，建議開備份。'),
+                '只改語言、標題、預設/強制旗標時，直接改檔案裡的標籤，不重寫整個檔案，所以很快。過程中斷電有損壞風險，建議開備份。',
+              ),
               const Spacer(),
               if (_entries.isNotEmpty)
-                Text(trf('{0} 個檔案', [_entries.length]),
-                    style: TextStyle(
-                        fontSize: 12, color: scheme.onSurfaceVariant)),
+                Text(
+                  trf('{0} 個檔案', [_entries.length]),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: space4),
-          Text(tr('字幕封裝、增刪軌道、語言與旗標編輯。只改標籤時原地修改，其餘輸出新檔。'),
-              style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant)),
+          Text(
+            tr('字幕封裝、增刪軌道、語言與旗標編輯。只改標籤時原地修改，其餘輸出新檔。'),
+            style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant),
+          ),
           const SizedBox(height: space12),
           IntakeButtons(
             onAddFiles: () async =>
@@ -284,15 +312,16 @@ class _MkvPageState extends State<MkvPage> {
             onClear: _entries.isEmpty
                 ? null
                 : () => setState(() {
-                      _entries.clear();
-                      _selected = 0;
-                    }),
+                    _entries.clear();
+                    _selected = 0;
+                  }),
             extra: [
               FilledButton.tonalIcon(
                 onPressed: () async {
                   final paths = await pickFiles(subtitleExtensions.toList());
                   setState(
-                      () => _subtitles.addAll(paths.map(SubtitleInput.new)));
+                    () => _subtitles.addAll(paths.map(SubtitleInput.new)),
+                  );
                 },
                 icon: const Icon(Icons.subtitles_outlined, size: 17),
                 label: Text(tr('加入字幕檔')),
@@ -311,7 +340,9 @@ class _MkvPageState extends State<MkvPage> {
           Expanded(
             child: _entries.isEmpty
                 ? EmptyState(
-                    icon: Icons.subtitles_outlined, text: '把影片或資料夾拖進來，或用上方按鈕加入')
+                    icon: Icons.subtitles_outlined,
+                    text: '把影片或資料夾拖進來，或用上方按鈕加入',
+                  )
                 : Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -330,42 +361,44 @@ class _MkvPageState extends State<MkvPage> {
                         child: current == null
                             ? EmptyState(
                                 icon: Icons.touch_app_outlined,
-                                text: '先在左邊選一個檔案')
+                                text: '先在左邊選一個檔案',
+                              )
                             : _editor(current),
                       ),
                     ],
                   ),
           ),
           const SizedBox(height: space12),
-          SettingsCard(children: [
-            SwitchRow(
-              label: '修改前先備份一份',
-              value: _backup,
-              helpText:
-                  '只改語言、標題、預設/強制旗標時，直接改檔案裡的標籤，不重寫整個檔案，所以很快。過程中斷電有損壞風險，建議開備份。',
-              onChanged: (v) {
-                setState(() => _backup = v);
-                widget.services.settings.set('propeditBackup', v);
-              },
-            ),
-            Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: space8, vertical: 6),
-              child: OutputFolderRow(
-                customDir: _customDir,
-                onChanged: (dir) => setState(() => _customDir = dir),
+          SettingsCard(
+            children: [
+              SwitchRow(
+                label: '修改前先備份一份',
+                value: _backup,
+                helpText:
+                    '只改語言、標題、預設/強制旗標時，直接改檔案裡的標籤，不重寫整個檔案，所以很快。過程中斷電有損壞風險，建議開備份。',
+                onChanged: (v) {
+                  setState(() => _backup = v);
+                  widget.services.settings.set('propeditBackup', v);
+                },
               ),
-            ),
-          ]),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: space8,
+                  vertical: 6,
+                ),
+                child: OutputFolderRow(
+                  customDir: _customDir,
+                  onChanged: (dir) => setState(() => _customDir = dir),
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: space12),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
               if (_entries.length > 1)
-                TextButton(
-                  onPressed: _applyToAll,
-                  child: Text(tr('套用到全部檔案')),
-                ),
+                TextButton(onPressed: _applyToAll, child: Text(tr('套用到全部檔案'))),
               const SizedBox(width: space8),
               FilledButton.icon(
                 onPressed: _canStart ? _start : null,
@@ -396,33 +429,36 @@ class _MkvPageState extends State<MkvPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(entry.fileName,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight:
-                              selected ? FontWeight.w600 : FontWeight.w400,
-                          color: selected
-                              ? scheme.onPrimaryContainer
-                              : scheme.onSurface,
-                        )),
+                    Text(
+                      entry.fileName,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: selected
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                        color: selected
+                            ? scheme.onPrimaryContainer
+                            : scheme.onSurface,
+                      ),
+                    ),
                     const SizedBox(height: 2),
                     Text(
                       entry.error != null
                           ? tr('讀不到這個檔案的規格')
                           : info == null
-                              ? tr('讀取中…')
-                              : '${formatDuration(info.durationSeconds)} · '
-                                  '${trf('{0} 條軌道', [info.tracks.length])}'
-                                  ' · ${_entryCanPropedit(entry) ? tr('只改標籤：原地修改，不產生新檔') : tr('增刪軌道：輸出新檔，原始檔不動')}',
+                          ? tr('讀取中…')
+                          : '${formatDuration(info.durationSeconds)} · '
+                                '${trf('{0} 條軌道', [info.tracks.length])}'
+                                ' · ${_entryCanPropedit(entry) ? tr('只改標籤：原地修改，不產生新檔') : tr('增刪軌道：輸出新檔，原始檔不動')}',
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 11.5,
                         color: entry.error != null
                             ? scheme.error
                             : selected
-                                ? scheme.onPrimaryContainer
-                                : scheme.onSurfaceVariant,
+                            ? scheme.onPrimaryContainer
+                            : scheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -448,8 +484,9 @@ class _MkvPageState extends State<MkvPage> {
     final scheme = Theme.of(context).colorScheme;
     if (entry.info == null) {
       return EmptyState(
-          icon: Icons.hourglass_empty,
-          text: entry.error != null ? '讀不到這個檔案的規格' : '讀取中…');
+        icon: Icons.hourglass_empty,
+        text: entry.error != null ? '讀不到這個檔案的規格' : '讀取中…',
+      );
     }
     return ListView(
       children: [
@@ -472,9 +509,7 @@ class _MkvPageState extends State<MkvPage> {
             child: Padding(
               padding: const EdgeInsets.all(cardInset),
               child: Column(
-                children: [
-                  for (final sub in _subtitles) _subtitleEditor(sub),
-                ],
+                children: [for (final sub in _subtitles) _subtitleEditor(sub)],
               ),
             ),
           ),
@@ -522,12 +557,12 @@ class _MkvPageState extends State<MkvPage> {
   }
 
   String _typeLabel(TrackType type) => switch (type) {
-        TrackType.video => tr('影片'),
-        TrackType.audio => tr('音訊'),
-        TrackType.subtitle => tr('字幕'),
-        TrackType.attachment => tr('附件'),
-        _ => tr('資料'),
-      };
+    TrackType.video => tr('影片'),
+    TrackType.audio => tr('音訊'),
+    TrackType.subtitle => tr('字幕'),
+    TrackType.attachment => tr('附件'),
+    _ => tr('資料'),
+  };
 
   Widget _trackEditor(_MkvEntry entry, int index) {
     final scheme = Theme.of(context).colorScheme;
@@ -570,8 +605,10 @@ class _MkvPageState extends State<MkvPage> {
                         key: ValueKey('title-${entry.path}-$index'),
                         initialValue: edit.title,
                         style: const TextStyle(fontSize: 12.5),
-                        decoration:
-                            InputDecoration(hintText: tr('標題'), isDense: true),
+                        decoration: InputDecoration(
+                          hintText: tr('標題'),
+                          isDense: true,
+                        ),
                         onChanged: (v) => edit.title = v,
                       ),
                     ),
@@ -599,20 +636,20 @@ class _MkvPageState extends State<MkvPage> {
                 onPressed: index == 0
                     ? null
                     : () => setState(() {
-                          final item = entry.edits.removeAt(index);
-                          entry.edits.insert(index - 1, item);
-                          entry.orderChanged = true;
-                        }),
+                        final item = entry.edits.removeAt(index);
+                        entry.edits.insert(index - 1, item);
+                        entry.orderChanged = true;
+                      }),
               ),
               SmallIconButton(
                 icon: Icons.keyboard_arrow_down,
                 onPressed: index == entry.edits.length - 1
                     ? null
                     : () => setState(() {
-                          final item = entry.edits.removeAt(index);
-                          entry.edits.insert(index + 1, item);
-                          entry.orderChanged = true;
-                        }),
+                        final item = entry.edits.removeAt(index);
+                        entry.edits.insert(index + 1, item);
+                        entry.orderChanged = true;
+                      }),
               ),
             ],
           ),
@@ -690,8 +727,10 @@ class _LanguagePicker extends StatelessWidget {
           PopupMenuItem<String>(
             value: code,
             height: 34,
-            child: Text(languageDisplayName(code),
-                style: const TextStyle(fontSize: 12.5)),
+            child: Text(
+              languageDisplayName(code),
+              style: const TextStyle(fontSize: 12.5),
+            ),
           ),
       ],
       child: Container(
@@ -703,8 +742,10 @@ class _LanguagePicker extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(languageDisplayName(value),
-                style: const TextStyle(fontSize: 12.5)),
+            Text(
+              languageDisplayName(value),
+              style: const TextStyle(fontSize: 12.5),
+            ),
             Icon(Icons.expand_more, size: 15, color: scheme.onSurfaceVariant),
           ],
         ),
@@ -759,8 +800,9 @@ class _FlagToggle extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Material(
-          color:
-              value ? scheme.primaryContainer : scheme.surfaceContainerHighest,
+          color: value
+              ? scheme.primaryContainer
+              : scheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(chipRadius),
           clipBehavior: Clip.antiAlias,
           child: InkWell(

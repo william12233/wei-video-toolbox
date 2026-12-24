@@ -127,8 +127,10 @@ class _DrawerRowState<T> extends State<DrawerRow<T>> {
           borderRadius: BorderRadius.circular(innerRadius),
           onTap: () => setState(() => _open = !_open),
           child: Padding(
-            padding:
-                const EdgeInsets.symmetric(horizontal: space8, vertical: 9),
+            padding: const EdgeInsets.symmetric(
+              horizontal: space8,
+              vertical: 9,
+            ),
             child: Row(
               children: [
                 Text(tr(widget.label), style: const TextStyle(fontSize: 13)),
@@ -136,8 +138,10 @@ class _DrawerRowState<T> extends State<DrawerRow<T>> {
                 const Spacer(),
                 Text(
                   widget.labelOf(widget.value),
-                  style:
-                      TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
                 Icon(
                   _open ? Icons.expand_less : Icons.expand_more,
@@ -186,8 +190,9 @@ class _OptionChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Material(
-      color:
-          selected ? scheme.primaryContainer : scheme.surfaceContainerHighest,
+      color: selected
+          ? scheme.primaryContainer
+          : scheme.surfaceContainerHighest,
       borderRadius: BorderRadius.circular(innerRadius),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

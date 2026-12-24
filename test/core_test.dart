@@ -9,8 +9,12 @@ void main() {
   group('output naming', () {
     test('collision adds numeric suffix, never overwrites', () {
       final existing = {'out/movie.mp4', 'out/movie (2).mp4'};
-      final path = uniqueOutputPath('out', 'movie', 'mp4',
-          exists: (p) => existing.contains(p.replaceAll('\\', '/')));
+      final path = uniqueOutputPath(
+        'out',
+        'movie',
+        'mp4',
+        exists: (p) => existing.contains(p.replaceAll('\\', '/')),
+      );
       expect(path.replaceAll('\\', '/'), 'out/movie (3).mp4');
     });
 
@@ -36,16 +40,22 @@ void main() {
 
   group('error classification', () {
     test('plain-language categories', () {
-      expect(classifyEngineError('No space left on device', 1),
-          EngineError.diskFull);
       expect(
-          classifyEngineError('Permission denied', 1), EngineError.permission);
+        classifyEngineError('No space left on device', 1),
+        EngineError.diskFull,
+      );
       expect(
-          classifyEngineError(
-              'Could not find tag for codec truehd in stream', 1),
-          EngineError.codecUnsupported);
-      expect(classifyEngineError('moov atom not found', 1),
-          EngineError.fileDamaged);
+        classifyEngineError('Permission denied', 1),
+        EngineError.permission,
+      );
+      expect(
+        classifyEngineError('Could not find tag for codec truehd in stream', 1),
+        EngineError.codecUnsupported,
+      );
+      expect(
+        classifyEngineError('moov atom not found', 1),
+        EngineError.fileDamaged,
+      );
       expect(classifyEngineError('something else', 1), EngineError.unknown);
     });
   });
@@ -73,34 +83,76 @@ void main() {
 
   group('update version logic', () {
     ReleaseInfo rel(String version, bool preview) => ReleaseInfo(
-          version: version,
-          isPreview: preview,
-          notes: '- x',
-          publishedAt: DateTime(2026),
-          assets: const {},
-        );
+      version: version,
+      isPreview: preview,
+      notes: '- x',
+      publishedAt: DateTime(2026),
+      assets: const {},
+    );
 
     test('stable beats same-core preview', () {
       expect(compareVersions('0.1.0', '0.1.0-preview.9'), greaterThan(0));
-      expect(compareVersions('0.1.0-preview.2', '0.1.0-preview.1'),
-          greaterThan(0));
+      expect(
+        compareVersions('0.1.0-preview.2', '0.1.0-preview.1'),
+        greaterThan(0),
+      );
       expect(compareVersions('0.2.0-preview.1', '0.1.0'), greaterThan(0));
     });
 
     test('channel filtering', () {
       final releases = [rel('0.2.0-preview.1', true), rel('0.1.1', false)];
-      expect(pickUpdate(releases, UpdateChannel.stable, '0.1.0')!.version,
-          '0.1.1');
       expect(
-          pickUpdate(releases, UpdateChannel.stableAndPreview, '0.1.0')!
-              .version,
-          '0.2.0-preview.1');
+        pickUpdate(releases, UpdateChannel.stable, '0.1.0')!.version,
+        '0.1.1',
+      );
+      expect(
+        pickUpdate(releases, UpdateChannel.stableAndPreview, '0.1.0')!.version,
+        '0.2.0-preview.1',
+      );
       expect(pickUpdate(releases, UpdateChannel.stable, '0.1.1'), isNull);
     });
 
+    test('same core: publish time decides, no downgrade to older stable', () {
+      ReleaseInfo at(String version, bool preview, int day) => ReleaseInfo(
+        version: version,
+        isPreview: preview,
+        notes: '- x',
+        publishedAt: DateTime(2026, 1, day),
+        assets: const {},
+      );
+      // Installed preview published after the stable: no offer.
+      final olderStable = [
+        at('0.1.0', false, 1),
+        at('0.1.0-preview.3', true, 5),
+      ];
+      expect(
+        pickUpdate(
+          olderStable,
+          UpdateChannel.stableAndPreview,
+          '0.1.0-preview.3',
+        ),
+        isNull,
+      );
+      // Stable published after installed preview: offered.
+      final newerStable = [
+        at('0.1.0-preview.3', true, 1),
+        at('0.1.0', false, 5),
+      ];
+      expect(
+        pickUpdate(
+          newerStable,
+          UpdateChannel.stable,
+          '0.1.0-preview.3',
+        )!.version,
+        '0.1.0',
+      );
+    });
+
     test('sha256sums parsing and asset picking', () {
-      final sums = parseSha256Sums('${'a' * 64}  WVT-0.1.0-setup.exe\n'
-          '${'B' * 64} *WVT-0.1.0-windows-portable.zip\n');
+      final sums = parseSha256Sums(
+        '${'a' * 64}  WVT-0.1.0-setup.exe\n'
+        '${'B' * 64} *WVT-0.1.0-windows-portable.zip\n',
+      );
       expect(sums['WVT-0.1.0-setup.exe'], 'a' * 64);
       expect(sums['WVT-0.1.0-windows-portable.zip'], 'b' * 64);
       final assets = {
@@ -109,7 +161,9 @@ void main() {
       };
       expect(pickAsset(assets, portable: false), 'WVT-0.1.0-setup.exe');
       expect(
-          pickAsset(assets, portable: true), 'WVT-0.1.0-windows-portable.zip');
+        pickAsset(assets, portable: true),
+        'WVT-0.1.0-windows-portable.zip',
+      );
     });
   });
 

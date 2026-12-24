@@ -12,14 +12,16 @@ import 'design_tokens.dart';
 
 UpdateChannel channelOf(SettingsStore settings) =>
     settings.stringOf('updateChannel', 'stable') == 'preview'
-        ? UpdateChannel.stableAndPreview
-        : UpdateChannel.stable;
+    ? UpdateChannel.stableAndPreview
+    : UpdateChannel.stable;
 
 /// Check silently; show the dialog only when an update exists.
 /// Used at startup (never while jobs are running — the caller
 /// checks that).
 Future<void> checkUpdateSilently(
-    BuildContext context, SettingsStore settings) async {
+  BuildContext context,
+  SettingsStore settings,
+) async {
   try {
     final release = await UpdateService.check(channelOf(settings));
     if (release == null || !context.mounted) return;
@@ -31,7 +33,9 @@ Future<void> checkUpdateSilently(
 
 /// Manual check from Settings: always shows a result.
 Future<void> checkUpdateManually(
-    BuildContext context, SettingsStore settings) async {
+  BuildContext context,
+  SettingsStore settings,
+) async {
   showDialog<void>(
     context: context,
     barrierDismissible: false,
@@ -141,8 +145,10 @@ class _UpdateDialogState extends State<_UpdateDialog> {
               ),
               child: Text(
                 tr('預覽版'),
-                style:
-                    TextStyle(fontSize: 11.5, color: scheme.onPrimaryContainer),
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color: scheme.onPrimaryContainer,
+                ),
               ),
             ),
         ],
@@ -173,8 +179,10 @@ class _UpdateDialogState extends State<_UpdateDialog> {
             ],
             if (_status != null) ...[
               const SizedBox(height: space8),
-              Text(_status!,
-                  style: TextStyle(fontSize: 12.5, color: scheme.error)),
+              Text(
+                _status!,
+                style: TextStyle(fontSize: 12.5, color: scheme.error),
+              ),
             ],
           ],
         ),

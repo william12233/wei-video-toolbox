@@ -43,12 +43,16 @@ ThemeData wvtTheme() {
     fontFamilyFallback: const ['Noto Sans TC', 'Microsoft JhengHei'],
     textTheme: TextTheme(
       titleLarge: TextStyle(
-          fontSize: 17,
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.2,
-          color: scheme.onSurface),
+        fontSize: 17,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.2,
+        color: scheme.onSurface,
+      ),
       titleMedium: TextStyle(
-          fontSize: 14, fontWeight: FontWeight.w600, color: scheme.onSurface),
+        fontSize: 14,
+        fontWeight: FontWeight.w600,
+        color: scheme.onSurface,
+      ),
       bodyMedium: TextStyle(fontSize: 13, color: scheme.onSurface),
       bodySmall: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant),
       labelLarge: TextStyle(fontSize: 13, color: scheme.onSurface),
@@ -68,23 +72,33 @@ ThemeData wvtTheme() {
       style: ButtonStyle(
         foregroundColor: WidgetStatePropertyAll(scheme.onSurface),
         visualDensity: VisualDensity.compact,
-        shape: WidgetStatePropertyAll(RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(innerRadius))),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(innerRadius),
+          ),
+        ),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: ButtonStyle(
-        shape: WidgetStatePropertyAll(RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(controlRadius))),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(controlRadius),
+          ),
+        ),
         textStyle: const WidgetStatePropertyAll(
-            TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+          TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        ),
         visualDensity: VisualDensity.compact,
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: ButtonStyle(
-        shape: WidgetStatePropertyAll(RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(controlRadius))),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(controlRadius),
+          ),
+        ),
         textStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 13)),
         visualDensity: VisualDensity.compact,
       ),
@@ -96,7 +110,8 @@ ThemeData wvtTheme() {
       showCheckmark: false,
       side: BorderSide(color: scheme.outlineVariant, width: 0.7),
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(chipRadius)),
+        borderRadius: BorderRadius.circular(chipRadius),
+      ),
       labelStyle: TextStyle(fontSize: 12, color: scheme.onSurface),
       padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
     ),
@@ -121,21 +136,26 @@ ThemeData wvtTheme() {
       elevation: 0,
       scrolledUnderElevation: 0,
       titleTextStyle: TextStyle(
-          fontSize: 17,
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.2,
-          color: scheme.onSurface),
+        fontSize: 17,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.2,
+        color: scheme.onSurface,
+      ),
       iconTheme: IconThemeData(color: scheme.onSurface, size: 20),
       actionsIconTheme: IconThemeData(color: scheme.onSurface, size: 20),
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
       style: ButtonStyle(
-        shape: WidgetStatePropertyAll(RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(innerRadius))),
-        backgroundColor: WidgetStateProperty.resolveWith((states) =>
-            states.contains(WidgetState.selected)
-                ? scheme.primaryContainer
-                : scheme.surfaceContainerHighest),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(innerRadius),
+          ),
+        ),
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? scheme.primaryContainer
+              : scheme.surfaceContainerHighest,
+        ),
         foregroundColor: WidgetStatePropertyAll(scheme.onSurface),
         side: WidgetStatePropertyAll(BorderSide(color: scheme.outline)),
         visualDensity: VisualDensity.compact,
@@ -148,14 +168,16 @@ ThemeData wvtTheme() {
       inactiveTrackColor: scheme.surfaceContainerHighest,
     ),
     switchTheme: SwitchThemeData(
-      thumbColor: WidgetStateProperty.resolveWith((states) =>
-          states.contains(WidgetState.selected)
-              ? scheme.onPrimary
-              : scheme.onSurfaceVariant),
-      trackColor: WidgetStateProperty.resolveWith((states) =>
-          states.contains(WidgetState.selected)
-              ? scheme.primary
-              : scheme.surfaceContainerHighest),
+      thumbColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? scheme.onPrimary
+            : scheme.onSurfaceVariant,
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? scheme.primary
+            : scheme.surfaceContainerHighest,
+      ),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: scheme.surfaceContainerHigh,
@@ -165,7 +187,10 @@ ThemeData wvtTheme() {
         side: BorderSide(color: scheme.outlineVariant, width: 0.7),
       ),
       titleTextStyle: TextStyle(
-          fontSize: 16, fontWeight: FontWeight.w700, color: scheme.onSurface),
+        fontSize: 16,
+        fontWeight: FontWeight.w700,
+        color: scheme.onSurface,
+      ),
       contentTextStyle: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
     ),
     dividerTheme: DividerThemeData(color: scheme.outlineVariant),
@@ -173,7 +198,8 @@ ThemeData wvtTheme() {
       dense: true,
       visualDensity: VisualDensity.compact,
       shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(cardRadius)),
+        borderRadius: BorderRadius.circular(cardRadius),
+      ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       isDense: true,

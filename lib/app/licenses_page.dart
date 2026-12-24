@@ -24,14 +24,8 @@ const _entries = <_LicenseEntry>[
     'GPL-3.0\nhttps://www.gyan.dev/ffmpeg/builds/\n'
         'https://ffmpeg.org/download.html',
   ),
-  _LicenseEntry(
-    'MKVToolNix 104.0',
-    'GPL-2.0\nhttps://mkvtoolnix.download/',
-  ),
-  _LicenseEntry(
-    'Flutter / Dart',
-    'BSD-3-Clause\nhttps://flutter.dev',
-  ),
+  _LicenseEntry('MKVToolNix 104.0', 'GPL-2.0\nhttps://mkvtoolnix.download/'),
+  _LicenseEntry('Flutter / Dart', 'BSD-3-Clause\nhttps://flutter.dev'),
 ];
 
 class LicensesPage extends StatelessWidget {
@@ -54,14 +48,20 @@ class LicensesPage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(entry.name,
-                      style: const TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w600)),
+                  Text(
+                    entry.name,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                   const SizedBox(height: space4),
                   SelectableText(
                     entry.detail,
-                    style:
-                        TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ),

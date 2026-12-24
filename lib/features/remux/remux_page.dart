@@ -63,8 +63,11 @@ class _RemuxPageState extends State<RemuxPage> {
   }
 
   Future<void> _addPaths(List<String> paths) async {
-    final files = await expandPaths(paths,
-        extensions: videoExtensions, recursive: _recursive);
+    final files = await expandPaths(
+      paths,
+      extensions: videoExtensions,
+      recursive: _recursive,
+    );
     for (final path in files) {
       if (_entries.any((e) => e.path == path)) continue;
       final entry = _RemuxEntry(path);
@@ -110,8 +113,8 @@ class _RemuxPageState extends State<RemuxPage> {
           if (plan.action != TrackAction.undecided) continue;
           plan.action =
               action == TrackAction.convert && plan.convertCodec == null
-                  ? TrackAction.drop
-                  : action;
+              ? TrackAction.drop
+              : action;
         }
       }
     });
@@ -126,7 +129,10 @@ class _RemuxPageState extends State<RemuxPage> {
       final base = baseNameNoExt(entry.path);
       final sameMediaContainer = info.extension == _target.extension;
       final finalPath = uniqueOutputPath(
-          outDir, sameMediaContainer ? '$base-remux' : base, _target.extension);
+        outDir,
+        sameMediaContainer ? '$base-remux' : base,
+        _target.extension,
+      );
       final jobId = jobs.nextId();
       jobs.submit(
         title: trf('封裝轉換：{0}', [entry.fileName]),
@@ -162,9 +168,11 @@ class _RemuxPageState extends State<RemuxPage> {
             verify: (tempPath) async {
               final out = await MediaProbe.probe(tempPath);
               final kept = plans
-                  .where((p) =>
-                      p.action == TrackAction.copy ||
-                      p.action == TrackAction.convert)
+                  .where(
+                    (p) =>
+                        p.action == TrackAction.copy ||
+                        p.action == TrackAction.convert,
+                  )
                   .length;
               if (out.tracks.length != kept) return false;
               final inDur = info.durationSeconds;
@@ -192,17 +200,24 @@ class _RemuxPageState extends State<RemuxPage> {
             children: [
               Text(tr('封裝轉換'), style: Theme.of(context).textTheme.titleLarge),
               HelpIcon(
-                  '封裝是裝影片的盒子（MKV、MP4…）。換盒子不動裡面的影像與聲音，所以無損又快；但有些編碼裝不進某些盒子，那些軌道要捨棄或轉換。'),
+                '封裝是裝影片的盒子（MKV、MP4…）。換盒子不動裡面的影像與聲音，所以無損又快；但有些編碼裝不進某些盒子，那些軌道要捨棄或轉換。',
+              ),
               const Spacer(),
               if (_entries.isNotEmpty)
-                Text(trf('{0} 個檔案', [_entries.length]),
-                    style: TextStyle(
-                        fontSize: 12, color: scheme.onSurfaceVariant)),
+                Text(
+                  trf('{0} 個檔案', [_entries.length]),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: space4),
-          Text(tr('只換封裝、不重新編碼，畫質不變。裝不進目標容器的軌道會先列出來讓你選。'),
-              style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant)),
+          Text(
+            tr('只換封裝、不重新編碼，畫質不變。裝不進目標容器的軌道會先列出來讓你選。'),
+            style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant),
+          ),
           const SizedBox(height: space12),
           IntakeButtons(
             onAddFiles: () async =>
@@ -216,23 +231,27 @@ class _RemuxPageState extends State<RemuxPage> {
                 : () => setState(() => _entries.clear()),
           ),
           const SizedBox(height: space12),
-          SettingsCard(children: [
-            DrawerRow<MediaContainer>(
-              label: '目標容器',
-              value: _target,
-              options: MediaContainer.values,
-              labelOf: (c) => c.label,
-              onChanged: _setTarget,
-            ),
-            Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: space8, vertical: 6),
-              child: OutputFolderRow(
-                customDir: _customDir,
-                onChanged: (dir) => setState(() => _customDir = dir),
+          SettingsCard(
+            children: [
+              DrawerRow<MediaContainer>(
+                label: '目標容器',
+                value: _target,
+                options: MediaContainer.values,
+                labelOf: (c) => c.label,
+                onChanged: _setTarget,
               ),
-            ),
-          ]),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: space8,
+                  vertical: 6,
+                ),
+                child: OutputFolderRow(
+                  customDir: _customDir,
+                  onChanged: (dir) => setState(() => _customDir = dir),
+                ),
+              ),
+            ],
+          ),
           if (_undecidedCount > 0) ...[
             const SizedBox(height: space12),
             Card(
@@ -241,15 +260,22 @@ class _RemuxPageState extends State<RemuxPage> {
                 padding: const EdgeInsets.all(space12),
                 child: Row(
                   children: [
-                    Icon(Icons.warning_amber_outlined,
-                        size: 18, color: scheme.onErrorContainer),
+                    Icon(
+                      Icons.warning_amber_outlined,
+                      size: 18,
+                      color: scheme.onErrorContainer,
+                    ),
                     const SizedBox(width: space8),
                     Expanded(
                       child: Text(
-                        trf('{0} 條軌道裝不進 {1}，請選擇處理方式',
-                            [_undecidedCount, _target.label]),
+                        trf('{0} 條軌道裝不進 {1}，請選擇處理方式', [
+                          _undecidedCount,
+                          _target.label,
+                        ]),
                         style: TextStyle(
-                            fontSize: 12.5, color: scheme.onErrorContainer),
+                          fontSize: 12.5,
+                          color: scheme.onErrorContainer,
+                        ),
                       ),
                     ),
                     TextButton(
@@ -269,7 +295,9 @@ class _RemuxPageState extends State<RemuxPage> {
           Expanded(
             child: _entries.isEmpty
                 ? EmptyState(
-                    icon: Icons.swap_horiz, text: '把影片或資料夾拖進來，或用上方按鈕加入')
+                    icon: Icons.swap_horiz,
+                    text: '把影片或資料夾拖進來，或用上方按鈕加入',
+                  )
                 : ListView.separated(
                     itemCount: _entries.length,
                     separatorBuilder: (context, index) =>
@@ -305,28 +333,32 @@ class _RemuxPageState extends State<RemuxPage> {
             borderRadius: BorderRadius.circular(cardRadius),
             onTap: () => setState(() => _expanded = expanded ? null : index),
             child: Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: space12, vertical: 9),
+              padding: const EdgeInsets.symmetric(
+                horizontal: space12,
+                vertical: 9,
+              ),
               child: Row(
                 children: [
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(entry.fileName,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 13)),
+                        Text(
+                          entry.fileName,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 13),
+                        ),
                         const SizedBox(height: 2),
                         Text(
                           entry.error != null
                               ? tr('讀不到這個檔案的規格')
                               : info == null
-                                  ? tr('讀取中…')
-                                  : '${info.extension.toUpperCase()} → '
-                                      '${_target.label} · '
-                                      '${formatDuration(info.durationSeconds)} · '
-                                      '${formatBytes(info.sizeBytes)}'
-                                      '${info.firstVideo != null ? ' · ${info.firstVideo!.spec}' : ''}',
+                              ? tr('讀取中…')
+                              : '${info.extension.toUpperCase()} → '
+                                    '${_target.label} · '
+                                    '${formatDuration(info.durationSeconds)} · '
+                                    '${formatBytes(info.sizeBytes)}'
+                                    '${info.firstVideo != null ? ' · ${info.firstVideo!.spec}' : ''}',
                           style: TextStyle(
                             fontSize: 11.5,
                             color: entry.error != null
@@ -337,8 +369,11 @@ class _RemuxPageState extends State<RemuxPage> {
                       ],
                     ),
                   ),
-                  Icon(expanded ? Icons.expand_less : Icons.expand_more,
-                      size: 18, color: scheme.onSurfaceVariant),
+                  Icon(
+                    expanded ? Icons.expand_less : Icons.expand_more,
+                    size: 18,
+                    color: scheme.onSurfaceVariant,
+                  ),
                   SmallIconButton(
                     icon: Icons.close,
                     onPressed: () => setState(() => _entries.remove(entry)),
@@ -351,9 +386,7 @@ class _RemuxPageState extends State<RemuxPage> {
             Padding(
               padding: const EdgeInsets.fromLTRB(space12, 0, space12, 10),
               child: Column(
-                children: [
-                  for (final plan in entry.plans) _trackRow(plan),
-                ],
+                children: [for (final plan in entry.plans) _trackRow(plan)],
               ),
             ),
         ],
@@ -378,8 +411,10 @@ class _RemuxPageState extends State<RemuxPage> {
         children: [
           SizedBox(
             width: 52,
-            child: Text(typeLabel,
-                style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+            child: Text(
+              typeLabel,
+              style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+            ),
           ),
           Expanded(
             child: Text(
@@ -394,26 +429,36 @@ class _RemuxPageState extends State<RemuxPage> {
             Checkbox(
               value: plan.action == TrackAction.copy,
               visualDensity: VisualDensity.compact,
-              onChanged: (keep) => setState(() => plan.action =
-                  keep == true ? TrackAction.copy : TrackAction.drop),
+              onChanged: (keep) => setState(
+                () => plan.action = keep == true
+                    ? TrackAction.copy
+                    : TrackAction.drop,
+              ),
             )
           else if (plan.convertCodec == null)
-            Text(tr('此軌道無法轉換，只能捨棄'),
-                style: TextStyle(fontSize: 11.5, color: scheme.error))
+            Text(
+              tr('此軌道無法轉換，只能捨棄'),
+              style: TextStyle(fontSize: 11.5, color: scheme.error),
+            )
           else
             SegmentedButton<TrackAction>(
               showSelectedIcon: false,
               segments: [
                 ButtonSegment(value: TrackAction.drop, label: Text(tr('捨棄'))),
                 ButtonSegment(
-                    value: TrackAction.convert, label: Text(tr('轉換（有損）'))),
+                  value: TrackAction.convert,
+                  label: Text(tr('轉換（有損）')),
+                ),
               ],
               selected: plan.action == TrackAction.undecided
                   ? const {}
                   : {plan.action},
               emptySelectionAllowed: true,
-              onSelectionChanged: (selection) => setState(() => plan.action =
-                  selection.isEmpty ? TrackAction.undecided : selection.first),
+              onSelectionChanged: (selection) => setState(
+                () => plan.action = selection.isEmpty
+                    ? TrackAction.undecided
+                    : selection.first,
+              ),
             ),
         ],
       ),

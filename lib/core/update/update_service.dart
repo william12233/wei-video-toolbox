@@ -17,10 +17,14 @@ import 'package:http/http.dart' as http;
 import '../settings/settings_store.dart';
 
 /// App version, injected by CI from the git tag.
-const String appVersion =
-    String.fromEnvironment('WVT_VERSION', defaultValue: '0.1.0');
-const String appBuild =
-    String.fromEnvironment('WVT_BUILD', defaultValue: 'dev');
+const String appVersion = String.fromEnvironment(
+  'WVT_VERSION',
+  defaultValue: '0.1.0',
+);
+const String appBuild = String.fromEnvironment(
+  'WVT_BUILD',
+  defaultValue: 'dev',
+);
 
 const String _repo = 'william12233/wei-video-toolbox';
 
@@ -50,8 +54,9 @@ class ReleaseInfo {
   final v = version.startsWith('v') ? version.substring(1) : version;
   final dash = v.indexOf('-preview.');
   final coreText = dash < 0 ? v : v.substring(0, dash);
-  final preview =
-      dash < 0 ? null : int.tryParse(v.substring(dash + '-preview.'.length));
+  final preview = dash < 0
+      ? null
+      : int.tryParse(v.substring(dash + '-preview.'.length));
   final core = coreText.split('.').map((p) => int.tryParse(p) ?? 0).toList();
   while (core.length < 3) {
     core.add(0);
@@ -74,24 +79,39 @@ int compareVersions(String a, String b) {
 }
 
 /// Pick the newest release visible to [channel] that is newer
-/// than [currentVersion], or null. Pure function for tests.
+/// than [currentVersion], or null. Same core version: the
+/// later-published build is newer (stable published after a
+/// preview supersedes it; a stable published before the
+/// installed preview is not offered, preventing downgrades).
+/// Pure function for tests.
 ReleaseInfo? pickUpdate(
   List<ReleaseInfo> releases,
   UpdateChannel channel,
   String currentVersion,
 ) {
-  final visible = releases
-      .where((r) => channel == UpdateChannel.stableAndPreview || !r.isPreview);
+  DateTime? currentPublished;
+  for (final r in releases) {
+    if (r.version == currentVersion) currentPublished = r.publishedAt;
+  }
+  bool isNewer(ReleaseInfo r) {
+    final cmp = compareVersions(r.version, currentVersion);
+    final sameCore =
+        parseVersion(r.version).core.toString() ==
+        parseVersion(currentVersion).core.toString();
+    if (!sameCore) return cmp > 0;
+    if (currentPublished != null) {
+      return r.publishedAt.isAfter(currentPublished);
+    }
+    return cmp > 0;
+  }
+
+  final visible = releases.where(
+    (r) => channel == UpdateChannel.stableAndPreview || !r.isPreview,
+  );
   ReleaseInfo? best;
   for (final release in visible) {
-    if (compareVersions(release.version, currentVersion) <= 0) continue;
-    if (best == null) {
-      best = release;
-      continue;
-    }
-    final cmp = compareVersions(release.version, best.version);
-    if (cmp > 0 ||
-        (cmp == 0 && release.publishedAt.isAfter(best.publishedAt))) {
+    if (!isNewer(release)) continue;
+    if (best == null || release.publishedAt.isAfter(best.publishedAt)) {
       best = release;
     }
   }
@@ -121,10 +141,12 @@ class UpdateService {
   UpdateService._();
 
   static Future<List<ReleaseInfo>> fetchReleases() async {
-    final response = await http.get(
-      Uri.parse('https://api.github.com/repos/$_repo/releases?per_page=30'),
-      headers: {'Accept': 'application/vnd.github+json'},
-    ).timeout(const Duration(seconds: 20));
+    final response = await http
+        .get(
+          Uri.parse('https://api.github.com/repos/$_repo/releases?per_page=30'),
+          headers: {'Accept': 'application/vnd.github+json'},
+        )
+        .timeout(const Duration(seconds: 20));
     if (response.statusCode != 200) {
       throw HttpException('GitHub API ${response.statusCode}');
     }
@@ -140,14 +162,17 @@ class UpdateService {
         final a = rawAsset as Map<String, Object?>;
         assets[a['name'] as String] = a['browser_download_url'] as String;
       }
-      releases.add(ReleaseInfo(
-        version: tag.substring(1),
-        isPreview: r['prerelease'] == true || tag.contains('-preview.'),
-        notes: (r['body'] as String?) ?? '',
-        publishedAt: DateTime.tryParse(r['published_at'] as String? ?? '') ??
-            DateTime.fromMillisecondsSinceEpoch(0),
-        assets: assets,
-      ));
+      releases.add(
+        ReleaseInfo(
+          version: tag.substring(1),
+          isPreview: r['prerelease'] == true || tag.contains('-preview.'),
+          notes: (r['body'] as String?) ?? '',
+          publishedAt:
+              DateTime.tryParse(r['published_at'] as String? ?? '') ??
+              DateTime.fromMillisecondsSinceEpoch(0),
+          assets: assets,
+        ),
+      );
     }
     return releases;
   }
@@ -171,8 +196,9 @@ class UpdateService {
     if (assetName == null || sumsUrl == null) {
       throw const HttpException('release assets incomplete');
     }
-    final sumsResponse =
-        await http.get(Uri.parse(sumsUrl)).timeout(const Duration(seconds: 30));
+    final sumsResponse = await http
+        .get(Uri.parse(sumsUrl))
+        .timeout(const Duration(seconds: 30));
     if (sumsResponse.statusCode != 200) {
       throw HttpException('checksums ${sumsResponse.statusCode}');
     }
@@ -181,8 +207,9 @@ class UpdateService {
       throw const HttpException('checksum entry missing');
     }
 
-    final dir =
-        Directory('${AppPaths.dataDir.path}${Platform.pathSeparator}updates');
+    final dir = Directory(
+      '${AppPaths.dataDir.path}${Platform.pathSeparator}updates',
+    );
     await dir.create(recursive: true);
     final file = File('${dir.path}${Platform.pathSeparator}$assetName');
     final request = http.Request('GET', Uri.parse(release.assets[assetName]!));
@@ -213,16 +240,19 @@ class UpdateService {
   /// confirms with the user before calling this.
   static Future<void> installAndExit(File package) async {
     if (!AppPaths.isPortable) {
-      await Process.start(package.path, ['/SILENT', '/NORESTART'],
-          mode: ProcessStartMode.detached);
+      await Process.start(package.path, [
+        '/SILENT',
+        '/NORESTART',
+      ], mode: ProcessStartMode.detached);
       exit(0);
     }
     // Portable: a helper script waits for this process to exit,
     // extracts the zip over the program folder (keeping data/
     // and portable.txt), and relaunches.
     final exeDir = AppPaths.exeDir;
-    final script =
-        File('${AppPaths.dataDir.path}${Platform.pathSeparator}update.ps1');
+    final script = File(
+      '${AppPaths.dataDir.path}${Platform.pathSeparator}update.ps1',
+    );
     await script.writeAsString('''
 \$pidToWait = $pid
 while (Get-Process -Id \$pidToWait -ErrorAction SilentlyContinue) {
@@ -240,11 +270,13 @@ Get-ChildItem \$src.FullName -Force | Where-Object {
 }
 Start-Process (Join-Path "$exeDir" "WVT.exe")
 ''');
-    await Process.start(
-      'powershell',
-      ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script.path],
-      mode: ProcessStartMode.detached,
-    );
+    await Process.start('powershell', [
+      '-NoProfile',
+      '-ExecutionPolicy',
+      'Bypass',
+      '-File',
+      script.path,
+    ], mode: ProcessStartMode.detached);
     exit(0);
   }
 }

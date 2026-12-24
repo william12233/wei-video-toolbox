@@ -13,11 +13,11 @@ enum Engine { ffmpeg, ffprobe, mkvmerge, mkvpropedit }
 
 extension EngineName on Engine {
   String get binaryName => switch (this) {
-        Engine.ffmpeg => 'ffmpeg',
-        Engine.ffprobe => 'ffprobe',
-        Engine.mkvmerge => 'mkvmerge',
-        Engine.mkvpropedit => 'mkvpropedit',
-      };
+    Engine.ffmpeg => 'ffmpeg',
+    Engine.ffprobe => 'ffprobe',
+    Engine.mkvmerge => 'mkvmerge',
+    Engine.mkvpropedit => 'mkvpropedit',
+  };
 }
 
 class EngineLocator {
@@ -36,14 +36,18 @@ class EngineLocator {
     final override = Platform.environment['WVT_ENGINE_DIR'];
     if (override != null && override.isNotEmpty) {
       candidates.add('$override${Platform.pathSeparator}$exe');
-      candidates.add('$override${Platform.pathSeparator}'
-          'mkvtoolnix${Platform.pathSeparator}$exe');
+      candidates.add(
+        '$override${Platform.pathSeparator}'
+        'mkvtoolnix${Platform.pathSeparator}$exe',
+      );
     }
     candidates.add('${AppPaths.enginesDir.path}${Platform.pathSeparator}$exe');
     // MKVToolNix keeps its DLLs beside the exes; the packaging
     // step preserves that layout under engines/mkvtoolnix/.
-    candidates.add('${AppPaths.enginesDir.path}${Platform.pathSeparator}'
-        'mkvtoolnix${Platform.pathSeparator}$exe');
+    candidates.add(
+      '${AppPaths.enginesDir.path}${Platform.pathSeparator}'
+      'mkvtoolnix${Platform.pathSeparator}$exe',
+    );
     String? found;
     for (final path in candidates) {
       if (File(path).existsSync()) {
@@ -66,8 +70,10 @@ class EngineLocator {
       Engine.mkvmerge || Engine.mkvpropedit => ['--version'],
     };
     try {
-      final result =
-          await Process.run(path, args).timeout(const Duration(seconds: 10));
+      final result = await Process.run(
+        path,
+        args,
+      ).timeout(const Duration(seconds: 10));
       final out = '${result.stdout}'.trim();
       if (out.isEmpty) return null;
       return out.split('\n').first.trim();

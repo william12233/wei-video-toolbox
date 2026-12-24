@@ -6,15 +6,15 @@ import 'package:wei_video_toolbox/core/settings/settings_store.dart';
 import 'package:wei_video_toolbox/main.dart';
 
 void main() {
-  testWidgets('shell shows tools, coming-soon marks, and queue',
-      (tester) async {
+  testWidgets('shell shows tools, coming-soon marks, and queue', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1280, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(WvtApp(
-      settings: SettingsStore.inMemory(),
-      jobs: JobQueue(),
-    ));
+    await tester.pumpWidget(
+      WvtApp(settings: SettingsStore.inMemory(), jobs: JobQueue()),
+    );
     await tester.pump();
     expect(find.text('封裝轉換'), findsWidgets);
     expect(find.text('MKV 軌道編輯'), findsWidgets);

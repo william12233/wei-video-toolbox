@@ -17,7 +17,7 @@ Future<List<String>> pickFiles(List<String> extensions) async {
   );
   return [
     for (final f in files)
-      if (f.path != null) f.path!
+      if (f.path != null) f.path!,
   ];
 }
 
@@ -59,10 +59,7 @@ class IntakeButtons extends StatelessWidget {
         ),
         ...extra,
         if (onClear != null)
-          TextButton(
-            onPressed: onClear,
-            child: Text(tr('全部清除')),
-          ),
+          TextButton(onPressed: onClear, child: Text(tr('全部清除'))),
       ],
     );
   }

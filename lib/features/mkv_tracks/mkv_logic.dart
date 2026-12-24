@@ -53,11 +53,11 @@ class MkvIdentification {
 }
 
 TrackType _mkvType(String? type) => switch (type) {
-      'video' => TrackType.video,
-      'audio' => TrackType.audio,
-      'subtitles' => TrackType.subtitle,
-      _ => TrackType.unknown,
-    };
+  'video' => TrackType.video,
+  'audio' => TrackType.audio,
+  'subtitles' => TrackType.subtitle,
+  _ => TrackType.unknown,
+};
 
 /// Parse `mkvmerge -J <file>` JSON. Pure function for tests.
 MkvIdentification parseMkvmergeIdentification(String path, String jsonText) {
@@ -75,17 +75,20 @@ MkvIdentification parseMkvmergeIdentification(String path, String jsonText) {
     if (dims != null) specParts.add(dims.replaceAll('x', '×'));
     final channels = props['audio_channels'];
     if (channels != null) specParts.add('${channels}ch');
-    tracks.add(MkvTrack(
-      id: (t['id'] as num?)?.toInt() ?? tracks.length,
-      type: type,
-      codec: (t['codec'] as String?) ?? 'unknown',
-      language:
-          (props['language_ietf'] as String?) ?? (props['language'] as String?),
-      title: props['track_name'] as String?,
-      isDefault: props['default_track'] == true,
-      isForced: props['forced_track'] == true,
-      spec: specParts.join(' · '),
-    ));
+    tracks.add(
+      MkvTrack(
+        id: (t['id'] as num?)?.toInt() ?? tracks.length,
+        type: type,
+        codec: (t['codec'] as String?) ?? 'unknown',
+        language:
+            (props['language_ietf'] as String?) ??
+            (props['language'] as String?),
+        title: props['track_name'] as String?,
+        isDefault: props['default_track'] == true,
+        isForced: props['forced_track'] == true,
+        spec: specParts.join(' · '),
+      ),
+    );
   }
   final durationNs = containerProps['duration'];
   return MkvIdentification(
@@ -102,11 +105,11 @@ MkvIdentification parseMkvmergeIdentification(String path, String jsonText) {
 /// Editable state for one existing track.
 class TrackEdit {
   TrackEdit.fromTrack(this.source)
-      : include = true,
-        language = source.language ?? 'und',
-        title = source.title ?? '',
-        isDefault = source.isDefault,
-        isForced = source.isForced;
+    : include = true,
+      language = source.language ?? 'und',
+      title = source.title ?? '',
+      isDefault = source.isDefault,
+      isForced = source.isForced;
 
   final MkvTrack source;
   bool include;
@@ -125,10 +128,10 @@ class TrackEdit {
 /// An external subtitle file to mux in.
 class SubtitleInput {
   SubtitleInput(this.path)
-      : language = 'und',
-        title = '',
-        isDefault = false,
-        isForced = false;
+    : language = 'und',
+      title = '',
+      isDefault = false,
+      isForced = false;
 
   final String path;
   String language;
@@ -229,10 +232,14 @@ List<String> buildMkvmergeArgs({
     final id = edit.source.id;
     args.addAll(['--language', '$id:${edit.language}']);
     args.addAll(['--track-name', '$id:${edit.title}']);
-    args.addAll(
-        ['--default-track-flag', '$id:${edit.isDefault ? 'yes' : 'no'}']);
-    args.addAll(
-        ['--forced-display-flag', '$id:${edit.isForced ? 'yes' : 'no'}']);
+    args.addAll([
+      '--default-track-flag',
+      '$id:${edit.isDefault ? 'yes' : 'no'}',
+    ]);
+    args.addAll([
+      '--forced-display-flag',
+      '$id:${edit.isForced ? 'yes' : 'no'}',
+    ]);
   }
   args.add(inputPath);
 

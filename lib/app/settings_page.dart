@@ -64,163 +64,189 @@ class _SettingsPageState extends State<SettingsPage> {
           Text(tr('設定'), style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: space12),
           SectionTitle(tr('一般')),
-          SettingsCard(children: [
-            DrawerRow<AppLanguage>(
-              label: '介面語言',
-              value: _language,
-              options: AppLanguage.values,
-              labelOf: (lang) => switch (lang) {
-                AppLanguage.system => tr('跟隨系統'),
-                AppLanguage.zhTw => tr('繁體中文'),
-                AppLanguage.en => 'English',
-              },
-              onChanged: (lang) async {
-                await settings.set('language', lang.name);
-                L10n.setLanguage(lang);
-                widget.onLanguageChanged();
-                if (mounted) setState(() {});
-              },
-            ),
-            SwitchRow(
-              label: '加入資料夾時包含子資料夾',
-              value: settings.boolOf('recursiveScan', true),
-              onChanged: (v) async {
-                await settings.set('recursiveScan', v);
-                if (mounted) setState(() {});
-              },
-            ),
-            DrawerRow<int>(
-              label: '同時處理（複製類）',
-              value: settings.intOf('copyConcurrency', 2),
-              options: const [1, 2, 3, 4],
-              labelOf: (n) => '$n',
-              onChanged: (n) async {
-                await settings.set('copyConcurrency', n);
-                widget.jobs.copyConcurrency = n;
-                if (mounted) setState(() {});
-              },
-            ),
-            DrawerRow<int>(
-              label: '同時處理（編碼類）',
-              value: settings.intOf('encodeConcurrency', 1),
-              options: const [1, 2],
-              labelOf: (n) => '$n',
-              onChanged: (n) async {
-                await settings.set('encodeConcurrency', n);
-                widget.jobs.encodeConcurrency = n;
-                if (mounted) setState(() {});
-              },
-            ),
-          ]),
+          SettingsCard(
+            children: [
+              DrawerRow<AppLanguage>(
+                label: '介面語言',
+                value: _language,
+                options: AppLanguage.values,
+                labelOf: (lang) => switch (lang) {
+                  AppLanguage.system => tr('跟隨系統'),
+                  AppLanguage.zhTw => tr('繁體中文'),
+                  AppLanguage.en => 'English',
+                },
+                onChanged: (lang) async {
+                  await settings.set('language', lang.name);
+                  L10n.setLanguage(lang);
+                  widget.onLanguageChanged();
+                  if (mounted) setState(() {});
+                },
+              ),
+              SwitchRow(
+                label: '加入資料夾時包含子資料夾',
+                value: settings.boolOf('recursiveScan', true),
+                onChanged: (v) async {
+                  await settings.set('recursiveScan', v);
+                  if (mounted) setState(() {});
+                },
+              ),
+              DrawerRow<int>(
+                label: '同時處理（複製類）',
+                value: settings.intOf('copyConcurrency', 2),
+                options: const [1, 2, 3, 4],
+                labelOf: (n) => '$n',
+                onChanged: (n) async {
+                  await settings.set('copyConcurrency', n);
+                  widget.jobs.copyConcurrency = n;
+                  if (mounted) setState(() {});
+                },
+              ),
+              DrawerRow<int>(
+                label: '同時處理（編碼類）',
+                value: settings.intOf('encodeConcurrency', 1),
+                options: const [1, 2],
+                labelOf: (n) => '$n',
+                onChanged: (n) async {
+                  await settings.set('encodeConcurrency', n);
+                  widget.jobs.encodeConcurrency = n;
+                  if (mounted) setState(() {});
+                },
+              ),
+            ],
+          ),
           const SizedBox(height: space20),
           SectionTitle(tr('更新')),
-          SettingsCard(children: [
-            DrawerRow<String>(
-              label: '更新通道',
-              value: settings.stringOf('updateChannel', 'stable'),
-              options: const ['stable', 'preview'],
-              labelOf: (channel) =>
-                  channel == 'preview' ? tr('正式＋預覽') : tr('正式版'),
-              helpText: '預覽版是還沒確認的版本，可能有問題；正式版只收確認過的版本。',
-              onChanged: (channel) async {
-                await settings.set('updateChannel', channel);
-                if (mounted) setState(() {});
-              },
-            ),
-            Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: space8, vertical: 6),
-              child: Row(
-                children: [
-                  Text(tr('版本'), style: const TextStyle(fontSize: 13)),
-                  const Spacer(),
-                  Text(
-                    '$appVersion ($appBuild)',
-                    style:
-                        TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
-                  ),
-                  const SizedBox(width: space12),
-                  FilledButton.tonal(
-                    onPressed: () => checkUpdateManually(context, settings),
-                    child: Text(tr('檢查更新')),
-                  ),
-                ],
+          SettingsCard(
+            children: [
+              DrawerRow<String>(
+                label: '更新通道',
+                value: settings.stringOf('updateChannel', 'stable'),
+                options: const ['stable', 'preview'],
+                labelOf: (channel) =>
+                    channel == 'preview' ? tr('正式＋預覽') : tr('正式版'),
+                helpText: '預覽版是還沒確認的版本，可能有問題；正式版只收確認過的版本。',
+                onChanged: (channel) async {
+                  await settings.set('updateChannel', channel);
+                  if (mounted) setState(() {});
+                },
               ),
-            ),
-          ]),
-          const SizedBox(height: space20),
-          SectionTitle(tr('關於')),
-          SettingsCard(children: [
-            Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: space8, vertical: 6),
-              child: Row(
-                children: [
-                  Text(tr('資料位置'), style: const TextStyle(fontSize: 13)),
-                  const Spacer(),
-                  Flexible(
-                    child: Text(
-                      AppPaths.isPortable
-                          ? tr('可攜版（資料在程式旁邊）')
-                          : tr('安裝版（資料在 AppData）'),
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          fontSize: 12.5, color: scheme.onSurfaceVariant),
-                    ),
-                  ),
-                  const SizedBox(width: space8),
-                  SmallIconButton(
-                    icon: Icons.folder_open_outlined,
-                    onPressed: () async {
-                      await AppPaths.dataDir.create(recursive: true);
-                      if (Platform.isWindows) {
-                        await Process.start(
-                            'explorer.exe', [AppPaths.dataDir.path]);
-                      }
-                    },
-                  ),
-                ],
-              ),
-            ),
-            for (final engine in Engine.values)
               Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: space8, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: space8,
+                  vertical: 6,
+                ),
                 child: Row(
                   children: [
-                    Text(engine.binaryName,
-                        style: const TextStyle(fontSize: 13)),
+                    Text(tr('版本'), style: const TextStyle(fontSize: 13)),
+                    const Spacer(),
+                    Text(
+                      '$appVersion ($appBuild)',
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(width: space12),
+                    FilledButton.tonal(
+                      onPressed: () => checkUpdateManually(context, settings),
+                      child: Text(tr('檢查更新')),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: space20),
+          SectionTitle(tr('關於')),
+          SettingsCard(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: space8,
+                  vertical: 6,
+                ),
+                child: Row(
+                  children: [
+                    Text(tr('資料位置'), style: const TextStyle(fontSize: 13)),
                     const Spacer(),
                     Flexible(
                       child: Text(
-                        _engineVersions[engine] ?? tr('找不到'),
+                        AppPaths.isPortable
+                            ? tr('可攜版（資料在程式旁邊）')
+                            : tr('安裝版（資料在 AppData）'),
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                            fontSize: 12, color: scheme.onSurfaceVariant),
+                          fontSize: 12.5,
+                          color: scheme.onSurfaceVariant,
+                        ),
                       ),
+                    ),
+                    const SizedBox(width: space8),
+                    SmallIconButton(
+                      icon: Icons.folder_open_outlined,
+                      onPressed: () async {
+                        await AppPaths.dataDir.create(recursive: true);
+                        if (Platform.isWindows) {
+                          await Process.start('explorer.exe', [
+                            AppPaths.dataDir.path,
+                          ]);
+                        }
+                      },
                     ),
                   ],
                 ),
               ),
-            InkWell(
-              borderRadius: BorderRadius.circular(innerRadius),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const LicensesPage()),
-              ),
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: space8, vertical: 9),
-                child: Row(
-                  children: [
-                    Text(tr('授權'), style: const TextStyle(fontSize: 13)),
-                    const Spacer(),
-                    Icon(Icons.chevron_right,
-                        size: 18, color: scheme.onSurfaceVariant),
-                  ],
+              for (final engine in Engine.values)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: space8,
+                    vertical: 6,
+                  ),
+                  child: Row(
+                    children: [
+                      Text(
+                        engine.binaryName,
+                        style: const TextStyle(fontSize: 13),
+                      ),
+                      const Spacer(),
+                      Flexible(
+                        child: Text(
+                          _engineVersions[engine] ?? tr('找不到'),
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              InkWell(
+                borderRadius: BorderRadius.circular(innerRadius),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const LicensesPage()),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: space8,
+                    vertical: 9,
+                  ),
+                  child: Row(
+                    children: [
+                      Text(tr('授權'), style: const TextStyle(fontSize: 13)),
+                      const Spacer(),
+                      Icon(
+                        Icons.chevron_right,
+                        size: 18,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ]),
+            ],
+          ),
         ],
       ),
     );

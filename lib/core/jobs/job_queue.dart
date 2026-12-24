@@ -138,8 +138,9 @@ class JobQueue extends ChangeNotifier {
   void _pump() {
     for (final job in jobs) {
       if (job.status != JobStatus.queued) continue;
-      final limit =
-          job.kind == JobKind.copy ? copyConcurrency : encodeConcurrency;
+      final limit = job.kind == JobKind.copy
+          ? copyConcurrency
+          : encodeConcurrency;
       if (_runningOf(job.kind) >= limit) continue;
       _start(job);
     }
@@ -162,8 +163,9 @@ class JobQueue extends ChangeNotifier {
     } catch (e) {
       job.error = EngineError.unknown;
       job._appendLog('$e');
-      job.status =
-          job._cancelRequested ? JobStatus.cancelled : JobStatus.failed;
+      job.status = job._cancelRequested
+          ? JobStatus.cancelled
+          : JobStatus.failed;
     }
     notifyListeners();
     _pump();
@@ -221,7 +223,10 @@ Future<String> produceVerifiedOutput({
     var target = finalPath;
     if (File(target).existsSync()) {
       target = uniqueOutputPath(
-          dir, baseNameNoExt(finalPath), fileExtension(finalPath));
+        dir,
+        baseNameNoExt(finalPath),
+        fileExtension(finalPath),
+      );
     }
     await File(tempPath).rename(target);
     return target;

@@ -51,7 +51,9 @@ class SettingsStore {
   /// In-memory store for tests.
   factory SettingsStore.inMemory([Map<String, Object?> values = const {}]) {
     return SettingsStore(
-        File('settings-test.json'), Map<String, Object?>.of(values));
+      File('settings-test.json'),
+      Map<String, Object?>.of(values),
+    );
   }
 
   static Future<SettingsStore> load() async {
@@ -89,8 +91,9 @@ class SettingsStore {
     _values[key] = value;
     try {
       await _file.parent.create(recursive: true);
-      await _file
-          .writeAsString(const JsonEncoder.withIndent('  ').convert(_values));
+      await _file.writeAsString(
+        const JsonEncoder.withIndent('  ').convert(_values),
+      );
     } catch (_) {
       // A failed settings write must not crash the app.
     }

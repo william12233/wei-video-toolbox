@@ -28,14 +28,18 @@ void main() {
 
     test('truehd into mp4 is undecided with aac conversion', () {
       final plans = planRemux(
-          MediaContainer.mp4, info([track(0, TrackType.audio, 'truehd')]));
+        MediaContainer.mp4,
+        info([track(0, TrackType.audio, 'truehd')]),
+      );
       expect(plans.single.action, TrackAction.undecided);
       expect(plans.single.convertCodec, 'aac');
     });
 
     test('image subtitle into mp4 can only be dropped', () {
-      final plans = planRemux(MediaContainer.mp4,
-          info([track(0, TrackType.subtitle, 'hdmv_pgs_subtitle')]));
+      final plans = planRemux(
+        MediaContainer.mp4,
+        info([track(0, TrackType.subtitle, 'hdmv_pgs_subtitle')]),
+      );
       expect(plans.single.action, TrackAction.drop);
       expect(plans.single.convertCodec, isNull);
     });
@@ -57,7 +61,9 @@ void main() {
 
     test('hevc does not fit webm, converts to vp9', () {
       final plans = planRemux(
-          MediaContainer.webm, info([track(0, TrackType.video, 'hevc')]));
+        MediaContainer.webm,
+        info([track(0, TrackType.video, 'hevc')]),
+      );
       expect(plans.single.convertCodec, 'libvpx-vp9');
     });
   });
@@ -121,7 +127,9 @@ void main() {
 
     test('ts target forces mpegts format', () {
       final plans = planRemux(
-          MediaContainer.ts, info([track(0, TrackType.video, 'h264')]));
+        MediaContainer.ts,
+        info([track(0, TrackType.video, 'h264')]),
+      );
       final args = buildRemuxArgs(
         inputPath: 'in.mkv',
         outputPath: 'out.ts',

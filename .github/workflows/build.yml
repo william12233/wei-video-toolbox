@@ -92,6 +92,7 @@ jobs:
         shell: pwsh
         run: |
           choco install innosetup -y --no-progress
+          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/jrsoftware/issrc/main/Files/Languages/ChineseTraditional.isl" -OutFile installer\ChineseTraditional.isl
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" `
             "/DMyAppVersion=${{ steps.ver.outputs.version }}" `
             "/DSourceDir=$PWD\build\windows\x64\runner\Release" `

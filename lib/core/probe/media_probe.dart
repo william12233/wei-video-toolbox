@@ -12,13 +12,13 @@ import '../engine/process_runner.dart';
 enum TrackType { video, audio, subtitle, attachment, data, unknown }
 
 TrackType trackTypeOf(String? codecType) => switch (codecType) {
-      'video' => TrackType.video,
-      'audio' => TrackType.audio,
-      'subtitle' => TrackType.subtitle,
-      'attachment' => TrackType.attachment,
-      'data' => TrackType.data,
-      _ => TrackType.unknown,
-    };
+  'video' => TrackType.video,
+  'audio' => TrackType.audio,
+  'subtitle' => TrackType.subtitle,
+  'attachment' => TrackType.attachment,
+  'data' => TrackType.data,
+  _ => TrackType.unknown,
+};
 
 class MediaTrack {
   const MediaTrack({
@@ -121,22 +121,25 @@ MediaInfo parseFfprobeJson(String path, String jsonText) {
     final s = raw as Map<String, Object?>;
     final tags = (s['tags'] as Map<String, Object?>?) ?? const {};
     final disposition = (s['disposition'] as Map<String, Object?>?) ?? const {};
-    tracks.add(MediaTrack(
-      index: (s['index'] as num?)?.toInt() ?? tracks.length,
-      type: trackTypeOf(s['codec_type'] as String?),
-      codec: (s['codec_name'] as String?) ?? 'unknown',
-      width: (s['width'] as num?)?.toInt(),
-      height: (s['height'] as num?)?.toInt(),
-      fps: _parseFps(s['avg_frame_rate'] as String?) ??
-          _parseFps(s['r_frame_rate'] as String?),
-      channels: (s['channels'] as num?)?.toInt(),
-      sampleRate: int.tryParse('${s['sample_rate'] ?? ''}'),
-      language: tags['language'] as String?,
-      title: tags['title'] as String?,
-      isDefault: disposition['default'] == 1,
-      isForced: disposition['forced'] == 1,
-      bitRate: int.tryParse('${s['bit_rate'] ?? ''}'),
-    ));
+    tracks.add(
+      MediaTrack(
+        index: (s['index'] as num?)?.toInt() ?? tracks.length,
+        type: trackTypeOf(s['codec_type'] as String?),
+        codec: (s['codec_name'] as String?) ?? 'unknown',
+        width: (s['width'] as num?)?.toInt(),
+        height: (s['height'] as num?)?.toInt(),
+        fps:
+            _parseFps(s['avg_frame_rate'] as String?) ??
+            _parseFps(s['r_frame_rate'] as String?),
+        channels: (s['channels'] as num?)?.toInt(),
+        sampleRate: int.tryParse('${s['sample_rate'] ?? ''}'),
+        language: tags['language'] as String?,
+        title: tags['title'] as String?,
+        isDefault: disposition['default'] == 1,
+        isForced: disposition['forced'] == 1,
+        bitRate: int.tryParse('${s['bit_rate'] ?? ''}'),
+      ),
+    );
   }
   final format = (decoded['format'] as Map<String, Object?>?) ?? const {};
   return MediaInfo(

@@ -43,7 +43,7 @@ const _imageSubtitles = {
   'dvd_subtitle',
   'dvb_subtitle',
   'xsub',
-  'pgssub'
+  'pgssub',
 };
 const _textSubtitles = {
   'subrip',
@@ -74,7 +74,7 @@ const Map<MediaContainer, Map<TrackType, Set<String>>> _copyable = {
       'mpeg4',
       'mjpeg',
       'prores',
-      'dnxhd'
+      'dnxhd',
     },
     TrackType.audio: {
       'aac',
@@ -86,7 +86,7 @@ const Map<MediaContainer, Map<TrackType, Set<String>>> _copyable = {
       'pcm_s16le',
       'pcm_s24le',
       'pcm_s32le',
-      'pcm_f32le'
+      'pcm_f32le',
     },
     TrackType.subtitle: {'mov_text'},
   },
@@ -109,7 +109,7 @@ const Map<MediaContainer, Map<TrackType, Set<String>>> _copyable = {
       'dts',
       'truehd',
       'pcm_s16le',
-      'pcm_s24le'
+      'pcm_s24le',
     },
     TrackType.subtitle: {'hdmv_pgs_subtitle'},
   },
@@ -186,7 +186,8 @@ List<TrackPlan> planRemux(MediaContainer target, MediaInfo info) {
 bool planReady(List<TrackPlan> plans) =>
     plans.every((p) => p.action != TrackAction.undecided) &&
     plans.any(
-        (p) => p.action == TrackAction.copy || p.action == TrackAction.convert);
+      (p) => p.action == TrackAction.copy || p.action == TrackAction.convert,
+    );
 
 bool planNeedsEncode(List<TrackPlan> plans) =>
     plans.any((p) => p.action == TrackAction.convert);
@@ -200,16 +201,11 @@ List<String> buildRemuxArgs({
   required List<TrackPlan> plans,
 }) {
   final kept = plans
-      .where((p) =>
-          p.action == TrackAction.copy || p.action == TrackAction.convert)
+      .where(
+        (p) => p.action == TrackAction.copy || p.action == TrackAction.convert,
+      )
       .toList();
-  final args = <String>[
-    '-hide_banner',
-    '-nostdin',
-    '-y',
-    '-i',
-    inputPath,
-  ];
+  final args = <String>['-hide_banner', '-nostdin', '-y', '-i', inputPath];
   for (final plan in kept) {
     args.addAll(['-map', '0:${plan.track.index}']);
   }
@@ -239,7 +235,8 @@ List<String> buildRemuxArgs({
   // HEVC in MP4/MOV needs the hvc1 tag for player compatibility.
   if ((target == MediaContainer.mp4 || target == MediaContainer.mov) &&
       kept.any(
-          (p) => p.track.type == TrackType.video && p.track.codec == 'hevc')) {
+        (p) => p.track.type == TrackType.video && p.track.codec == 'hevc',
+      )) {
     args.addAll(['-tag:v', 'hvc1']);
   }
   if (target == MediaContainer.mp4 || target == MediaContainer.mov) {

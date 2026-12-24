@@ -40,30 +40,33 @@ void main() {
     edits[2].isDefault = true;
     expect(
       canPropedit(
-          info: info,
-          edits: edits,
-          subtitles: const [],
-          fonts: const [],
-          orderChanged: false),
+        info: info,
+        edits: edits,
+        subtitles: const [],
+        fonts: const [],
+        orderChanged: false,
+      ),
       isTrue,
     );
     expect(
       canPropedit(
-          info: info,
-          edits: edits,
-          subtitles: [SubtitleInput('a.srt')],
-          fonts: const [],
-          orderChanged: false),
+        info: info,
+        edits: edits,
+        subtitles: [SubtitleInput('a.srt')],
+        fonts: const [],
+        orderChanged: false,
+      ),
       isFalse,
     );
     edits[1].include = false;
     expect(
       canPropedit(
-          info: info,
-          edits: edits,
-          subtitles: const [],
-          fonts: const [],
-          orderChanged: false),
+        info: info,
+        edits: edits,
+        subtitles: const [],
+        fonts: const [],
+        orderChanged: false,
+      ),
       isFalse,
     );
   });

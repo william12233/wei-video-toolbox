@@ -104,7 +104,9 @@ void main() {
     expect(probed.firstVideo!.codec, 'h264');
     expect(probed.ofType(TrackType.subtitle).single.codec, 'mov_text');
     expect(
-        (probed.durationSeconds! - info.durationSeconds!).abs(), lessThan(2));
+      (probed.durationSeconds! - info.durationSeconds!).abs(),
+      lessThan(2),
+    );
   }, timeout: const Timeout(Duration(minutes: 2)));
 
   test('mkvmerge muxes external subtitle; propedit retags', () async {

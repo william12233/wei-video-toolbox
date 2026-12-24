@@ -169,8 +169,10 @@ class _HomeShellState extends State<HomeShell> {
                   child: Text(
                     'Wei Video Toolbox',
                     overflow: TextOverflow.ellipsis,
-                    style:
-                        TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
@@ -208,8 +210,8 @@ class _HomeShellState extends State<HomeShell> {
                     color: !enabled
                         ? scheme.outline
                         : selected
-                            ? scheme.onPrimaryContainer
-                            : scheme.onSurface,
+                        ? scheme.onPrimaryContainer
+                        : scheme.onSurface,
                   ),
                   const SizedBox(width: space8),
                   Expanded(
@@ -218,13 +220,14 @@ class _HomeShellState extends State<HomeShell> {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 13,
-                        fontWeight:
-                            selected ? FontWeight.w600 : FontWeight.w400,
+                        fontWeight: selected
+                            ? FontWeight.w600
+                            : FontWeight.w400,
                         color: !enabled
                             ? scheme.outline
                             : selected
-                                ? scheme.onPrimaryContainer
-                                : scheme.onSurface,
+                            ? scheme.onPrimaryContainer
+                            : scheme.onSurface,
                       ),
                     ),
                   ),
@@ -256,19 +259,22 @@ class _HomeShellState extends State<HomeShell> {
             padding: const EdgeInsets.symmetric(horizontal: space12),
             child: Row(
               children: [
-                Icon(Icons.settings_outlined,
-                    size: 18,
-                    color: selected
-                        ? scheme.onPrimaryContainer
-                        : scheme.onSurface),
+                Icon(
+                  Icons.settings_outlined,
+                  size: 18,
+                  color: selected
+                      ? scheme.onPrimaryContainer
+                      : scheme.onSurface,
+                ),
                 const SizedBox(width: space8),
                 Text(
                   tr('設定'),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                    color:
-                        selected ? scheme.onPrimaryContainer : scheme.onSurface,
+                    color: selected
+                        ? scheme.onPrimaryContainer
+                        : scheme.onSurface,
                   ),
                 ),
               ],
@@ -325,12 +331,14 @@ class _QueuePanel extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Text(tr('工作佇列'),
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: scheme.onSurfaceVariant,
-                      )),
+                  Text(
+                    tr('工作佇列'),
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
                   const Spacer(),
                   if (jobs.jobs.any((j) => j.isFinished))
                     TextButton(
@@ -343,10 +351,13 @@ class _QueuePanel extends StatelessWidget {
                 child: jobs.jobs.isEmpty
                     ? Align(
                         alignment: Alignment.centerLeft,
-                        child: Text(tr('沒有工作'),
-                            style: TextStyle(
-                                fontSize: 12.5,
-                                color: scheme.onSurfaceVariant)),
+                        child: Text(
+                          tr('沒有工作'),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        ),
                       )
                     : ListView.builder(
                         itemCount: jobs.jobs.length,
@@ -380,14 +391,17 @@ class _QueuePanel extends StatelessWidget {
         children: [
           Expanded(
             flex: 3,
-            child: Text(job.title,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12.5)),
+            child: Text(
+              job.title,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 12.5),
+            ),
           ),
           const SizedBox(width: space12),
           Expanded(
             flex: 2,
-            child: job.status == JobStatus.running ||
+            child:
+                job.status == JobStatus.running ||
                     job.status == JobStatus.queued
                 ? LinearProgressIndicator(
                     value: job.status == JobStatus.running
@@ -401,9 +415,11 @@ class _QueuePanel extends StatelessWidget {
           const SizedBox(width: space12),
           SizedBox(
             width: 180,
-            child: Text(statusText,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 12, color: statusColor)),
+            child: Text(
+              statusText,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(fontSize: 12, color: statusColor),
+            ),
           ),
           if (job.status == JobStatus.running || job.status == JobStatus.queued)
             SmallIconButton(
@@ -416,9 +432,8 @@ class _QueuePanel extends StatelessWidget {
               onPressed: () async {
                 await Clipboard.setData(ClipboardData(text: job.log));
                 if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(tr('紀錄已複製'))),
-                  );
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(tr('紀錄已複製'))));
                 }
               },
             ),

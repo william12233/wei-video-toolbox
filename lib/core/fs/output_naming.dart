@@ -126,8 +126,11 @@ Future<int?> freeSpaceBytes(String dir) async {
       ]).timeout(const Duration(seconds: 10));
       return parseFreeSpace('${result.stdout}');
     }
-    final result = await Process.run('df', ['-k', '--output=avail', dir])
-        .timeout(const Duration(seconds: 10));
+    final result = await Process.run('df', [
+      '-k',
+      '--output=avail',
+      dir,
+    ]).timeout(const Duration(seconds: 10));
     final lines = '${result.stdout}'.trim().split('\n');
     if (lines.length < 2) return null;
     final kb = int.tryParse(lines[1].trim());

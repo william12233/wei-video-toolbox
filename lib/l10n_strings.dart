@@ -42,8 +42,7 @@ const Map<String, String> enStrings = {
   '轉換（有損）': 'Convert (lossy)',
   '上移': 'Move up',
   '下移': 'Move down',
-  '只換封裝、不重新編碼，畫質不變。裝不進目標容器的軌道會先列出來讓你選。':
-      'Changes only the container without re-encoding. Tracks that do not fit are listed for you to decide.',
+  '只換封裝、不重新編碼，畫質不變。裝不進目標容器的軌道會先列出來讓你選。': 'Changes only the container without re-encoding. Tracks that do not fit are listed for you to decide.',
   '目標容器': 'Target container',
   '開始轉換': 'Start remux',
   '{0} 條軌道裝不進 {1}，請選擇處理方式': '{0} tracks do not fit in {1}; choose what to do',
@@ -52,8 +51,7 @@ const Map<String, String> enStrings = {
   '此軌道無法轉換，只能捨棄': 'This track cannot be converted; it can only be dropped',
   '已是 {0}，會重新封裝一份': 'Already {0}; a fresh copy will be written',
   '封裝轉換：{0}': 'Remux: {0}',
-  '字幕封裝、增刪軌道、語言與旗標編輯。只改標籤時原地修改，其餘輸出新檔。':
-      'Mux subtitles, add or remove tracks, edit languages and flags. Tag-only edits are in place; anything else writes a new file.',
+  '字幕封裝、增刪軌道、語言與旗標編輯。只改標籤時原地修改，其餘輸出新檔。': 'Mux subtitles, add or remove tracks, edit languages and flags. Tag-only edits are in place; anything else writes a new file.',
   '加入字幕檔': 'Add subtitle files',
   '加入字型附件': 'Add font attachments',
   '外部字幕（套用到每個檔案）': 'External subtitles (applied to every file)',
@@ -100,8 +98,7 @@ const Map<String, String> enStrings = {
   '更新通道': 'Update channel',
   '正式版': 'Stable',
   '正式＋預覽': 'Stable + preview',
-  '預覽版是還沒確認的版本，可能有問題；正式版只收確認過的版本。':
-      'Preview builds are not yet confirmed and may have issues. Stable only receives confirmed builds.',
+  '預覽版是還沒確認的版本，可能有問題；正式版只收確認過的版本。': 'Preview builds are not yet confirmed and may have issues. Stable only receives confirmed builds.',
   '檢查更新': 'Check for updates',
   '關於': 'About',
   '版本': 'Version',
@@ -122,12 +119,9 @@ const Map<String, String> enStrings = {
   '下載檔案驗證失敗，已取消安裝': 'Download verification failed; install cancelled',
   '安裝中，程式即將關閉…': 'Installing; the app will close…',
   '預覽版': 'Preview',
-  '封裝是裝影片的盒子（MKV、MP4…）。換盒子不動裡面的影像與聲音，所以無損又快；但有些編碼裝不進某些盒子，那些軌道要捨棄或轉換。':
-      'The container is the box (MKV, MP4…). Changing the box does not touch the video or audio, so it is lossless and fast; some codecs do not fit some boxes and must be dropped or converted.',
-  '只改語言、標題、預設/強制旗標時，直接改檔案裡的標籤，不重寫整個檔案，所以很快。過程中斷電有損壞風險，建議開備份。':
-      'Changing only language, title, or default/forced flags edits tags inside the file without rewriting it, so it is fast. A power loss mid-edit can corrupt the file; keep the backup on.',
-  '強制字幕會在播放器不顯示一般字幕時仍被顯示，常用於外語對白翻譯。':
-      'Forced subtitles show even when regular subtitles are off; often used for foreign-language dialogue.',
+  '封裝是裝影片的盒子（MKV、MP4…）。換盒子不動裡面的影像與聲音，所以無損又快；但有些編碼裝不進某些盒子，那些軌道要捨棄或轉換。': 'The container is the box (MKV, MP4…). Changing the box does not touch the video or audio, so it is lossless and fast; some codecs do not fit some boxes and must be dropped or converted.',
+  '只改語言、標題、預設/強制旗標時，直接改檔案裡的標籤，不重寫整個檔案，所以很快。過程中斷電有損壞風險，建議開備份。': 'Changing only language, title, or default/forced flags edits tags inside the file without rewriting it, so it is fast. A power loss mid-edit can corrupt the file; keep the backup on.',
+  '強制字幕會在播放器不顯示一般字幕時仍被顯示，常用於外語對白翻譯。': 'Forced subtitles show even when regular subtitles are off; often used for foreign-language dialogue.',
   '未指定': 'Undetermined',
   '簡體中文': 'Chinese (Simplified)',
   '日文': 'Japanese',
