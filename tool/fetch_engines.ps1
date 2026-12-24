@@ -49,7 +49,7 @@ Remove-Item (Join-Path $mkvDest "mkvtoolnix-gui.exe") -Force -ErrorAction Silent
 # Smoke test: engines must actually run.
 & (Join-Path $OutDir "ffmpeg.exe") -hide_banner -version | Select-Object -First 1
 $encoders = & (Join-Path $OutDir "ffmpeg.exe") -hide_banner -encoders
-if ($encoders -notmatch "libx264") { throw "ffmpeg build lacks libx264" }
+if (($encoders -join "`n") -notmatch "libx264") { throw "ffmpeg build lacks libx264" }
 & (Join-Path $OutDir "ffprobe.exe") -hide_banner -version | Select-Object -First 1
 & (Join-Path $mkvDest "mkvmerge.exe") --version
 & (Join-Path $mkvDest "mkvpropedit.exe") --version
