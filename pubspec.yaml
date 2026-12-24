@@ -1,0 +1,33 @@
+name: wei_video_toolbox
+description: "WVT — Wei Video Toolbox. Windows-only video toolbox: lossless remux, MKV track editing, and more."
+publish_to: "none"
+
+# Version is overridden by CI from the git tag (see .github/workflows/build.yml).
+# versionName: 0.1.0 (stable) / 0.1.0-preview.N (preview channel)
+# build number: monotonic CI run number, required for overlay updates.
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  material_ui: ^1.13.0
+  file_picker: ^13.6.3
+  desktop_drop: ^0.8.0
+  http: ^1.2.2
+  crypto: ^3.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icon.png

@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+      - run: flutter pub get --enforce-lockfile
+      - name: l10n hard-coded string check
+        run: python3 tool/check_l10n.py
+      - run: flutter analyze
+      - name: Unit tests
+        run: flutter test test/core_test.dart test/remux_logic_test.dart test/mkv_logic_test.dart test/app_test.dart
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+      - run: flutter pub get --enforce-lockfile
+      - name: Fetch pinned engines (SHA-256 verified)
+        shell: pwsh
+        run: pwsh tool/fetch_engines.ps1 -OutDir "$env:RUNNER_TEMP\engines"
+      - name: Synthetic-media integration tests
+        shell: pwsh
+        env:
+          WVT_ENGINE_DIR: ${{ runner.temp }}\engines
+        run: flutter test test/engine_integration_test.dart
+      - name: Windows release build (compile verification only)
+        run: flutter build windows --release
+      - name: Stage engines beside exe and smoke-test layout
+        shell: pwsh
+        run: |
+          $release = "build/windows/x64/runner/Release"
+          Copy-Item "$env:RUNNER_TEMP\engines" "$release\engines" -Recurse
+          if (-not (Test-Path "$release\WVT.exe")) { throw "WVT.exe missing" }
+          if (-not (Test-Path "$release\engines\ffmpeg.exe")) { throw "ffmpeg missing" }
+          if (-not (Test-Path "$release\engines\mkvtoolnix\mkvmerge.exe")) { throw "mkvmerge missing" }
+          & "$release\engines\ffmpeg.exe" -hide_banner -version | Select-Object -First 1
+          & "$release\engines\mkvtoolnix\mkvmerge.exe" --version

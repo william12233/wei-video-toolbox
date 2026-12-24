@@ -1,0 +1,122 @@
+name: Build & Release
+
+# Publishing only happens on a version tag or manual dispatch.
+# Stable: tag vX.Y.Z (formal release). Preview: tag
+# vX.Y.Z-preview.N (prerelease, not-yet-confirmed builds).
+# Both share one identity and overlay-update each other.
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "stable or preview"
+        required: true
+        default: "preview"
+      version:
+        description: "Version without v, e.g. 0.1.0 or 0.1.0-preview.1"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resolve version and channel
+        id: ver
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            $version = "${{ inputs.version }}"
+            $channel = "${{ inputs.channel }}"
+          } else {
+            $version = "${{ github.ref_name }}".TrimStart("v")
+            $channel = if ($version -match "-preview\.") { "preview" } else { "stable" }
+          }
+          $core = ($version -split "-")[0]
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "core=$core" >> $env:GITHUB_OUTPUT
+          "channel=$channel" >> $env:GITHUB_OUTPUT
+          Write-Host "version=$version core=$core channel=$channel"
+      - name: Changelog gate (release must have written bullets)
+        shell: pwsh
+        run: |
+          python tool/release_notes.py "${{ steps.ver.outputs.version }}" > release-notes.md
+          Get-Content release-notes.md
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+      - run: flutter pub get --enforce-lockfile
+      - name: l10n hard-coded string check
+        run: python tool/check_l10n.py
+      - run: flutter analyze
+      - run: flutter test test/core_test.dart test/remux_logic_test.dart test/mkv_logic_test.dart test/app_test.dart
+      - name: Fetch pinned engines (SHA-256 verified)
+        shell: pwsh
+        run: pwsh tool/fetch_engines.ps1 -OutDir "$env:RUNNER_TEMP\engines"
+      - name: Synthetic-media integration tests
+        shell: pwsh
+        env:
+          WVT_ENGINE_DIR: ${{ runner.temp }}\engines
+        run: flutter test test/engine_integration_test.dart
+      - name: Build Windows release
+        shell: pwsh
+        run: |
+          flutter build windows --release `
+            --build-name=${{ steps.ver.outputs.core }} `
+            --build-number=${{ github.run_number }} `
+            --dart-define=WVT_VERSION=${{ steps.ver.outputs.version }} `
+            --dart-define=WVT_BUILD=${{ github.run_number }}
+      - name: Stage release folder with engines
+        shell: pwsh
+        run: |
+          $release = "build/windows/x64/runner/Release"
+          Copy-Item "$env:RUNNER_TEMP\engines" "$release\engines" -Recurse
+          New-Item -ItemType Directory -Force dist | Out-Null
+      - name: Portable zip (with portable.txt marker)
+        shell: pwsh
+        run: |
+          $version = "${{ steps.ver.outputs.version }}"
+          $stage = "dist/portable/WVT-$version"
+          New-Item -ItemType Directory -Force $stage | Out-Null
+          Copy-Item "build/windows/x64/runner/Release/*" $stage -Recurse
+          "portable" | Out-File "$stage/portable.txt" -Encoding ascii
+          Compress-Archive -Path $stage `
+            -DestinationPath "dist/WVT-$version-windows-portable.zip"
+      - name: Installer exe (Inno Setup)
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" `
+            "/DMyAppVersion=${{ steps.ver.outputs.version }}" `
+            "/DSourceDir=$PWD\build\windows\x64\runner\Release" `
+            "/O$PWD\dist" `
+            installer\wvt.iss
+      - name: Checksums
+        shell: pwsh
+        run: |
+          Push-Location dist
+          $lines = Get-ChildItem -File | Where-Object { $_.Name -ne "SHA256SUMS.txt" } |
+            ForEach-Object {
+              $hash = (Get-FileHash $_.Name -Algorithm SHA256).Hash.ToLower()
+              "$hash  $($_.Name)"
+            }
+          $lines | Out-File SHA256SUMS.txt -Encoding ascii
+          Get-Content SHA256SUMS.txt
+          Pop-Location
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.ver.outputs.version }}
+          name: WVT ${{ steps.ver.outputs.version }}
+          body_path: release-notes.md
+          prerelease: ${{ steps.ver.outputs.channel == 'preview' }}
+          files: |
+            dist/WVT-${{ steps.ver.outputs.version }}-setup.exe
+            dist/WVT-${{ steps.ver.outputs.version }}-windows-portable.zip
+            dist/SHA256SUMS.txt
