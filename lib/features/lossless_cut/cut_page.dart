@@ -335,6 +335,11 @@ class _LosslessCutPageState extends State<LosslessCutPage> {
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    // The page stays alive in the shell's IndexedStack; never
+    // steal transport keys while another tool is shown.
+    if (widget.services.activeToolId.value != 'lossless_cut') {
+      return KeyEventResult.ignored;
+    }
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
     }
