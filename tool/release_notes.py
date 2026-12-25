@@ -28,6 +28,8 @@ def extract(text: str, version: str) -> str:
 
 
 if __name__ == "__main__":
+    # Windows CI stdout defaults to cp1252; bullets are Chinese.
+    sys.stdout.reconfigure(encoding="utf-8")
     version = sys.argv[1]
     changelog = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else \
         pathlib.Path(__file__).resolve().parent.parent / "CHANGELOG.md"
