@@ -11,6 +11,8 @@ import '../core/jobs/job_queue.dart';
 import '../core/settings/settings_store.dart';
 import '../features/lossless_cut/cut_page.dart';
 import '../features/mkv_tracks/mkv_page.dart';
+import '../features/crop/crop_page.dart';
+import '../features/dedup/dedup_page.dart';
 import '../features/remux/remux_page.dart';
 
 /// Services handed to tool pages.
@@ -73,16 +75,18 @@ final List<ToolRegistration> toolRegistry = [
     available: true,
     builder: (s) => LosslessCutPage(services: s),
   ),
-  const ToolRegistration(
+  ToolRegistration(
     id: 'dedup',
     icon: Icons.copy_all_outlined,
     nameKey: '重複檢查',
-    available: false,
+    available: true,
+    builder: (s) => DedupPage(services: s),
   ),
-  const ToolRegistration(
+  ToolRegistration(
     id: 'crop',
     icon: Icons.crop,
     nameKey: '去黑邊轉直立',
-    available: false,
+    available: true,
+    builder: (s) => CropPage(services: s),
   ),
 ];

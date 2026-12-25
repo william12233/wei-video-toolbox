@@ -19,7 +19,7 @@ jobs:
         run: python3 tool/check_l10n.py
       - run: flutter analyze
       - name: Unit tests
-        run: flutter test test/core_test.dart test/remux_logic_test.dart test/mkv_logic_test.dart test/cut_logic_test.dart test/app_test.dart
+        run: flutter test test/core_test.dart test/remux_logic_test.dart test/mkv_logic_test.dart test/cut_logic_test.dart test/dedup_logic_test.dart test/app_test.dart
 
   windows:
     runs-on: windows-latest
@@ -37,7 +37,7 @@ jobs:
         shell: pwsh
         env:
           WVT_ENGINE_DIR: ${{ runner.temp }}\engines
-        run: flutter test test/engine_integration_test.dart
+        run: flutter test test/engine_integration_test.dart test/dedup_crop_integration_test.dart
       - name: Windows release build (compile verification only)
         run: flutter build windows --release
       - name: Stage engines beside exe and smoke-test layout

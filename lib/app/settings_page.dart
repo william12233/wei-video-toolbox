@@ -10,7 +10,9 @@ import '../core/engine/engine_locator.dart';
 import '../core/jobs/job_queue.dart';
 import '../core/l10n.dart';
 import '../core/settings/settings_store.dart';
+import '../core/fs/output_naming.dart';
 import '../core/update/update_service.dart';
+import '../features/dedup/dedup_history.dart';
 import 'design_tokens.dart';
 import 'licenses_page.dart';
 import 'shared_widgets.dart';
@@ -34,6 +36,56 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   final Map<Engine, String?> _engineVersions = {};
+  int? _historyCount;
+  int? _historyBytes;
+
+  Future<void> _loadHistoryInfo() async {
+    final store = DedupHistoryStore(AppPaths.dataDir);
+    if (!store.exists) {
+      if (mounted) {
+        setState(() {
+          _historyCount = 0;
+          _historyBytes = 0;
+        });
+      }
+      return;
+    }
+    final loaded = await store.load();
+    if (mounted) {
+      setState(() {
+        _historyCount = loaded.history.records.length;
+        _historyBytes = loaded.history.totalBytes;
+      });
+    }
+  }
+
+  Future<void> _clearHistory() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(tr('清除指紋紀錄')),
+        content: Text(tr('之後掃描過的影片不會再被記住，新出現的相同影片也不會提醒。影片檔案本身不受影響。')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(tr('取消')),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(tr('清除')),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await DedupHistoryStore(AppPaths.dataDir).clearAll();
+    await _loadHistoryInfo();
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(tr('指紋紀錄已清除'))),
+      );
+    }
+  }
 
   @override
   void initState() {
@@ -43,6 +95,7 @@ class _SettingsPageState extends State<SettingsPage> {
         if (mounted) setState(() => _engineVersions[engine] = line);
       });
     }
+    _loadHistoryInfo();
   }
 
   AppLanguage get _language =>
@@ -111,6 +164,98 @@ class _SettingsPageState extends State<SettingsPage> {
                   widget.jobs.encodeConcurrency = n;
                   if (mounted) setState(() {});
                 },
+              ),
+            ],
+          ),
+
+          const SizedBox(height: space20),
+          SectionTitle(tr('重複檢查')),
+          SettingsCard(
+            children: [
+              DrawerRow<String>(
+                label: '比對範圍',
+                value: settings.stringOf('dedupScope', 'lifetime'),
+                options: const ['lifetime', 'session'],
+                labelOf: (scope) =>
+                    scope == 'session' ? tr('只做當下') : tr('生涯去重'),
+                helpText: '生涯去重會記住每支掃過影片的完整指紋，之後跟全部舊紀錄（含已刪除的舊影片）比對；只做當下只比這次選的檔案，不讀也不寫紀錄。切換不會刪掉既有紀錄。',
+                onChanged: (scope) async {
+                  await settings.set('dedupScope', scope);
+                  if (mounted) setState(() {});
+                },
+              ),
+              SwitchRow(
+                label: '保存舊影片預覽圖',
+                value: settings.boolOf('dedupStorePreview', true),
+                helpText: '每支影片存幾張代表畫面，舊檔刪除後還能用眼睛對照。關閉可省空間，但比對舊紀錄時沒有預覽圖。',
+                onChanged: (v) async {
+                  await settings.set('dedupStorePreview', v);
+                  if (mounted) setState(() {});
+                },
+              ),
+              DrawerRow<int>(
+                label: '同時掃描支數',
+                value: settings.intOf('dedupWorkers',
+                    Platform.numberOfProcessors.clamp(4, 8)),
+                options: const [2, 4, 6, 8],
+                labelOf: (n) => '$n',
+                onChanged: (n) async {
+                  await settings.set('dedupWorkers', n);
+                  if (mounted) setState(() {});
+                },
+              ),
+              DrawerRow<int>(
+                label: '指紋紀錄上限（支）',
+                value: settings.intOf('dedupMaxRecords', 10000),
+                options: const [3000, 10000, 30000],
+                labelOf: (n) => '$n',
+                helpText: '超過上限時刪最舊的紀錄，這次掃描的影片不會被刪。',
+                onChanged: (n) async {
+                  await settings.set('dedupMaxRecords', n);
+                  if (mounted) setState(() {});
+                },
+              ),
+              DrawerRow<int>(
+                label: '指紋紀錄上限（容量）',
+                value: settings.intOf('dedupMaxBytesMB', 512),
+                options: const [128, 512, 2048],
+                labelOf: (n) => n >= 1024 ? '${n ~/ 1024} GB' : '$n MB',
+                onChanged: (n) async {
+                  await settings.set('dedupMaxBytesMB', n);
+                  if (mounted) setState(() {});
+                },
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: space8,
+                  vertical: 6,
+                ),
+                child: Row(
+                  children: [
+                    Text(tr('目前指紋紀錄'),
+                        style: const TextStyle(fontSize: 13)),
+                    const Spacer(),
+                    Text(
+                      _historyCount == null
+                          ? tr('讀取中…')
+                          : trf('{0} 支 · 約 {1}', [
+                              _historyCount,
+                              formatBytes(_historyBytes),
+                            ]),
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(width: space12),
+                    TextButton(
+                      onPressed: (_historyCount ?? 0) == 0
+                          ? null
+                          : _clearHistory,
+                      child: Text(tr('清除全部歷史')),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
