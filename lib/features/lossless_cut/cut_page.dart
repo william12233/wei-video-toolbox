@@ -7,7 +7,6 @@
 library;
 
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -294,7 +293,7 @@ class _LosslessCutPageState extends State<LosslessCutPage> {
         final jobId = jobs.nextId();
         jobs.submit(
           title:
-              trf('無損剪輯：{0}', [finalPath.split(Platform.pathSeparator).last]),
+              trf('無損剪輯：{0}', [fileNameOf(finalPath)]),
           kind: JobKind.copy,
           outputDir: outDir,
           run: (ctx) => exportCutSegment(
@@ -535,7 +534,7 @@ class _LosslessCutPageState extends State<LosslessCutPage> {
       );
     }
     final info = _info;
-    final name = _path!.split(Platform.pathSeparator).last;
+    final name = fileNameOf(_path!);
     final detail = _probeError != null
         ? tr('讀不到這個檔案的規格')
         : info == null

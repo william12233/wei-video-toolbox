@@ -28,14 +28,18 @@ const videoExtensions = {
 const subtitleExtensions = {'srt', 'ass', 'ssa', 'vtt', 'sup'};
 const fontExtensions = {'ttf', 'otf', 'ttc'};
 
+/// Base name of a path, accepting both separators (paths can
+/// mix them on Windows).
+String fileNameOf(String path) => path.split(RegExp(r'[/\\]')).last;
+
 String fileExtension(String path) {
-  final name = path.split(Platform.pathSeparator).last;
+  final name = fileNameOf(path);
   final dot = name.lastIndexOf('.');
   return dot < 0 ? '' : name.substring(dot + 1).toLowerCase();
 }
 
 String baseNameNoExt(String path) {
-  final name = path.split(Platform.pathSeparator).last;
+  final name = fileNameOf(path);
   final dot = name.lastIndexOf('.');
   return dot < 0 ? name : name.substring(0, dot);
 }

@@ -28,7 +28,7 @@ import 'crop_logic.dart';
 class _CropItem {
   _CropItem(this.path);
   final String path;
-  String get name => path.split(Platform.pathSeparator).last;
+  String get name => fileNameOf(path);
   int size = 0;
   double durationSec = 0;
   int width = 0;

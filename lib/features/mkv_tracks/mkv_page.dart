@@ -29,7 +29,7 @@ class _MkvEntry {
   List<TrackEdit> edits = [];
   bool orderChanged = false;
 
-  String get fileName => path.split(Platform.pathSeparator).last;
+  String get fileName => fileNameOf(path);
 }
 
 class MkvPage extends StatefulWidget {
@@ -530,7 +530,7 @@ class _MkvPageState extends State<MkvPage> {
                         const SizedBox(width: space8),
                         Expanded(
                           child: Text(
-                            font.split(Platform.pathSeparator).last,
+                            fileNameOf(font),
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(fontSize: 12.5),
                           ),
@@ -669,7 +669,7 @@ class _MkvPageState extends State<MkvPage> {
           Expanded(
             flex: 2,
             child: Text(
-              sub.path.split(Platform.pathSeparator).last,
+              fileNameOf(sub.path),
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(fontSize: 12.5),
             ),

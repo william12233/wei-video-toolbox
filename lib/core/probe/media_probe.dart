@@ -3,8 +3,8 @@
 /// never guessed or hard-coded).
 library;
 
+import '../fs/output_naming.dart';
 import 'dart:convert';
-import 'dart:io';
 
 import '../engine/engine_locator.dart';
 import '../engine/process_runner.dart';
@@ -83,7 +83,7 @@ class MediaInfo {
   final int? sizeBytes;
   final int? bitRate;
 
-  String get fileName => path.split(Platform.pathSeparator).last;
+  String get fileName => fileNameOf(path);
   String get extension {
     final name = fileName;
     final dot = name.lastIndexOf('.');

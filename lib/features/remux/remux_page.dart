@@ -3,7 +3,6 @@
 /// tracks that do not fit, batch submission to the job queue.
 library;
 
-import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 
@@ -26,7 +25,7 @@ class _RemuxEntry {
   String? error;
   List<TrackPlan> plans = [];
 
-  String get fileName => path.split(Platform.pathSeparator).last;
+  String get fileName => fileNameOf(path);
 }
 
 class RemuxPage extends StatefulWidget {

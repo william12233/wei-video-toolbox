@@ -104,7 +104,7 @@ class DedupService {
       final now = DateTime.now().millisecondsSinceEpoch;
       final record = VideoFingerprint(
         path: path,
-        name: path.split(Platform.pathSeparator).last,
+        name: fileNameOf(path),
         size: stat.size,
         mtimeMs: stat.modified.millisecondsSinceEpoch,
         durationSec: duration,

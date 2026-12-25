@@ -2,7 +2,7 @@
 /// and the page.
 library;
 
-import 'dart:io';
+import '../../core/fs/output_naming.dart';
 import 'dart:typed_data';
 
 import 'dedup_logic.dart';
@@ -17,7 +17,7 @@ class DedupFailure {
 
   /// Traditional Chinese source string; UI translates via tr().
   final String error;
-  String get name => path.split(Platform.pathSeparator).last;
+  String get name => fileNameOf(path);
 }
 
 /// One current file matching a history record.
