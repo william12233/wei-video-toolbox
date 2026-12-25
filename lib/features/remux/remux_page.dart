@@ -58,6 +58,7 @@ class _RemuxPageState extends State<RemuxPage> {
   }
 
   void _onIntake() {
+    if (widget.services.activeToolId.value != 'remux') return;
     final paths = widget.services.intake.value;
     if (paths.isNotEmpty) _addPaths(paths);
   }

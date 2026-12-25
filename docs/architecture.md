@@ -16,13 +16,14 @@ main.dart                  入口，只接線（設定載入、語言、佇列�
    ├─ app/licenses_page    授權頁（引擎版本與來源）
    ├─ features/remux/      功能1 封裝無損轉換
    ├─ features/mkv_tracks/ 功能2 MKV 軌道編輯
-   └─ preview/             libmpv 預覽（第2期起；目前只有說明，無 UI）
+   ├─ features/lossless_cut/ 功能3 無損剪輯
+   └─ preview/             libmpv 預覽（剪輯 scrub/逐幀，去重/裁切共用）
 葉模組（誰都能 import，它們不 import 頁面）：
    app/design_tokens, app/theme, app/shared_widgets, app/file_intake,
    core/l10n, core/crash_log,
    core/settings/   AppPaths（可攜/安裝資料位置）+ JSON 設定
    core/engine/     引擎定位、程序執行（進度/取消殺程序樹/錯誤分類）
-   core/probe/      ffprobe 探測模型
+   core/probe/      ffprobe 探測模型、關鍵幀時間清單（packet flags 串流讀取）
    core/fs/         檔名規則、衝突加序號、資料夾展開、磁碟空間
    core/jobs/       工作佇列（複製類並行2、編碼類1）、暫存檔驗證後原子改名
    core/update/     GitHub Release 雙通道更新、SHA-256 驗證
@@ -36,7 +37,7 @@ main.dart                  入口，只接線（設定載入、語言、佇列�
 | `lib/app/` | 外殼、主題、設計常數、共用控件、設定/授權/更新彈窗 | 全域 UI 基礎 |
 | `lib/core/` | 底座：探測、引擎、工作佇列、檔案安全、設定、更新、l10n | 無 UI 的共用邏輯；保持不 import 頁面 |
 | `lib/features/<tool>/` | 每個工具一個模組：頁面 + 純邏輯（`*_logic.dart`） | 新工具新增模組 + `tool_registry` 一行註冊 |
-| `lib/preview/` | libmpv 簡易預覽（第2期） | 剪輯 scrub、去重驗證、裁切預覽共用 |
+| `lib/preview/` | libmpv 簡易預覽（media_kit） | 剪輯 scrub、去重驗證、裁切預覽共用 |
 
 ## 規則
 
@@ -76,9 +77,21 @@ main.dart                  入口，只接線（設定載入、語言、佇列�
 
 ## 後續期數預留
 
-- **第2期 無損剪輯**：`features/lossless_cut/` + `preview/`
-  libmpv 預覽（scrub、逐幀、關鍵幀標示、入出點多段）。
-  切點只能落在關鍵幀，介面顯示實際切點，不假裝幀精確。
+- **第2期 無損剪輯（已完成）**：`features/lossless_cut/` +
+  `preview/` libmpv 預覽（media_kit 1.2.6 / media_kit_video
+  2.0.1 / media_kit_libs_windows_video 1.0.11；scrub、逐幀、
+  關鍵幀標示、縮圖條、入出點多段、每段一檔或合併一檔）。
+  **切點誠實規則**：串流複製只能從關鍵幀開始，入點對齊到
+  前一個關鍵幀、出點對齊到下一個關鍵幀，介面同時顯示選取
+  範圍與實際剪出範圍及偏移秒數，不假裝幀精確。匯出不用
+  單純 `-ss … -c copy`（實測會多含切點前一個 GOP 或丟掉
+  切點 GOP），改用 seek 到實際入點前（最多 30 秒）＋
+  segment muxer 在關鍵幀切分，framemd5 對照來源幀驗證
+  幀級精確；MP4/MOV 再做一次 faststart 串流複製。
+  合併走 concat demuxer，合併前驗證各段串流參數一致。
+  預覽核心路徑：開檔重置全部狀態、操作序列化、失敗明講
+  錯誤＋重試、離開工具自動暫停、dispose 等待原生釋放。
+  智慧剪輯（重編碼切點邊緣）不做。
 - **第3期 去重（WMP 搬移＋速度重做）**：`features/dedup/`。
   行為保留 WMP 版（dHash＋顏色雜湊、長版包含短版、變速辨識、
   疑似不預選、畫質守衛、永不自動刪除、忽略清單、指紋歷史匯入

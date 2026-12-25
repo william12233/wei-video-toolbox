@@ -6,6 +6,7 @@ library;
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:media_kit/media_kit.dart';
 
 import 'app/home_shell.dart';
 import 'app/theme.dart';
@@ -16,6 +17,13 @@ import 'core/settings/settings_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  try {
+    MediaKit.ensureInitialized();
+  } catch (e, st) {
+    // Preview (libmpv) failing to start must not block the
+    // other tools; the preview page shows its error state.
+    CrashLog.write('MediaKit.ensureInitialized', e, st);
+  }
   FlutterError.onError = (details) {
     CrashLog.write('FlutterError', details.exception, details.stack);
     FlutterError.presentError(details);

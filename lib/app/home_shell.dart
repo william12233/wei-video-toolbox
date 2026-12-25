@@ -44,6 +44,7 @@ class _HomeShellState extends State<HomeShell> {
   final List<int> _history = [0];
   int _historyPos = 0;
   final ValueNotifier<List<String>> _intake = ValueNotifier(const []);
+  final ValueNotifier<String> _activeToolId = ValueNotifier('remux');
   late final ToolServices _services;
   final Map<String, Widget> _pages = {};
 
@@ -54,6 +55,7 @@ class _HomeShellState extends State<HomeShell> {
       settings: widget.settings,
       jobs: widget.jobs,
       intake: _intake,
+      activeToolId: _activeToolId,
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!widget.jobs.hasRunning) {
@@ -65,6 +67,7 @@ class _HomeShellState extends State<HomeShell> {
   void _select(int index, {bool record = true}) {
     final tool = toolRegistry[index];
     if (!tool.available) return;
+    _activeToolId.value = tool.id;
     setState(() {
       _index = index;
       _settingsOpen = false;
@@ -252,7 +255,10 @@ class _HomeShellState extends State<HomeShell> {
       borderRadius: BorderRadius.circular(innerRadius),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => setState(() => _settingsOpen = true),
+        onTap: () {
+            _activeToolId.value = 'settings';
+            setState(() => _settingsOpen = true);
+          },
         child: SizedBox(
           height: navRowHeight,
           child: Padding(

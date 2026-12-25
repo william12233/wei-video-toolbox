@@ -19,7 +19,7 @@ jobs:
         run: python3 tool/check_l10n.py
       - run: flutter analyze
       - name: Unit tests
-        run: flutter test test/core_test.dart test/remux_logic_test.dart test/mkv_logic_test.dart test/app_test.dart
+        run: flutter test test/core_test.dart test/remux_logic_test.dart test/mkv_logic_test.dart test/cut_logic_test.dart test/app_test.dart
 
   windows:
     runs-on: windows-latest

@@ -64,6 +64,7 @@ class _MkvPageState extends State<MkvPage> {
   }
 
   void _onIntake() {
+    if (widget.services.activeToolId.value != 'mkv_tracks') return;
     final paths = widget.services.intake.value;
     if (paths.isNotEmpty) _addPaths(paths);
   }

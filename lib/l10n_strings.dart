@@ -42,7 +42,8 @@ const Map<String, String> enStrings = {
   '轉換（有損）': 'Convert (lossy)',
   '上移': 'Move up',
   '下移': 'Move down',
-  '只換封裝、不重新編碼，畫質不變。裝不進目標容器的軌道會先列出來讓你選。': 'Changes only the container without re-encoding. Tracks that do not fit are listed for you to decide.',
+  '只換封裝、不重新編碼，畫質不變。裝不進目標容器的軌道會先列出來讓你選。':
+      'Changes only the container without re-encoding. Tracks that do not fit are listed for you to decide.',
   '目標容器': 'Target container',
   '開始轉換': 'Start remux',
   '{0} 條軌道裝不進 {1}，請選擇處理方式': '{0} tracks do not fit in {1}; choose what to do',
@@ -51,7 +52,8 @@ const Map<String, String> enStrings = {
   '此軌道無法轉換，只能捨棄': 'This track cannot be converted; it can only be dropped',
   '已是 {0}，會重新封裝一份': 'Already {0}; a fresh copy will be written',
   '封裝轉換：{0}': 'Remux: {0}',
-  '字幕封裝、增刪軌道、語言與旗標編輯。只改標籤時原地修改，其餘輸出新檔。': 'Mux subtitles, add or remove tracks, edit languages and flags. Tag-only edits are in place; anything else writes a new file.',
+  '字幕封裝、增刪軌道、語言與旗標編輯。只改標籤時原地修改，其餘輸出新檔。':
+      'Mux subtitles, add or remove tracks, edit languages and flags. Tag-only edits are in place; anything else writes a new file.',
   '加入字幕檔': 'Add subtitle files',
   '加入字型附件': 'Add font attachments',
   '外部字幕（套用到每個檔案）': 'External subtitles (applied to every file)',
@@ -98,7 +100,8 @@ const Map<String, String> enStrings = {
   '更新通道': 'Update channel',
   '正式版': 'Stable',
   '正式＋預覽': 'Stable + preview',
-  '預覽版是還沒確認的版本，可能有問題；正式版只收確認過的版本。': 'Preview builds are not yet confirmed and may have issues. Stable only receives confirmed builds.',
+  '預覽版是還沒確認的版本，可能有問題；正式版只收確認過的版本。':
+      'Preview builds are not yet confirmed and may have issues. Stable only receives confirmed builds.',
   '檢查更新': 'Check for updates',
   '關於': 'About',
   '版本': 'Version',
@@ -119,9 +122,12 @@ const Map<String, String> enStrings = {
   '下載檔案驗證失敗，已取消安裝': 'Download verification failed; install cancelled',
   '安裝中，程式即將關閉…': 'Installing; the app will close…',
   '預覽版': 'Preview',
-  '封裝是裝影片的盒子（MKV、MP4…）。換盒子不動裡面的影像與聲音，所以無損又快；但有些編碼裝不進某些盒子，那些軌道要捨棄或轉換。': 'The container is the box (MKV, MP4…). Changing the box does not touch the video or audio, so it is lossless and fast; some codecs do not fit some boxes and must be dropped or converted.',
-  '只改語言、標題、預設/強制旗標時，直接改檔案裡的標籤，不重寫整個檔案，所以很快。過程中斷電有損壞風險，建議開備份。': 'Changing only language, title, or default/forced flags edits tags inside the file without rewriting it, so it is fast. A power loss mid-edit can corrupt the file; keep the backup on.',
-  '強制字幕會在播放器不顯示一般字幕時仍被顯示，常用於外語對白翻譯。': 'Forced subtitles show even when regular subtitles are off; often used for foreign-language dialogue.',
+  '封裝是裝影片的盒子（MKV、MP4…）。換盒子不動裡面的影像與聲音，所以無損又快；但有些編碼裝不進某些盒子，那些軌道要捨棄或轉換。':
+      'The container is the box (MKV, MP4…). Changing the box does not touch the video or audio, so it is lossless and fast; some codecs do not fit some boxes and must be dropped or converted.',
+  '只改語言、標題、預設/強制旗標時，直接改檔案裡的標籤，不重寫整個檔案，所以很快。過程中斷電有損壞風險，建議開備份。':
+      'Changing only language, title, or default/forced flags edits tags inside the file without rewriting it, so it is fast. A power loss mid-edit can corrupt the file; keep the backup on.',
+  '強制字幕會在播放器不顯示一般字幕時仍被顯示，常用於外語對白翻譯。':
+      'Forced subtitles show even when regular subtitles are off; often used for foreign-language dialogue.',
   '未指定': 'Undetermined',
   '簡體中文': 'Chinese (Simplified)',
   '日文': 'Japanese',
@@ -141,4 +147,39 @@ const Map<String, String> enStrings = {
   '印地文': 'Hindi',
   '阿拉伯文': 'Arabic',
   '{0} 條軌道': '{0} tracks',
+  '選段、剪出或合併，串流複製不重新編碼。一次剪一支影片。':
+      'Pick segments, export or merge them with stream copy — no re-encoding. One video at a time.',
+  '無損剪輯不重新編碼，所以切點只能落在關鍵幀上：入點會提前到前一個關鍵幀、出點延後到下一個關鍵幀。畫面顯示的「實際」時間就是真正會剪出的範圍。':
+      'Lossless cutting never re-encodes, so cut points can only land on keyframes: the in-point moves earlier to the previous keyframe and the out-point later to the next. The "actual" times shown are exactly what gets exported.',
+  '開啟影片': 'Open video',
+  '關閉檔案': 'Close file',
+  '把影片拖進來，或用上方按鈕開啟一支影片': 'Drop a video here, or open one with the button above',
+  '預覽播放失敗，這支影片可能損壞或格式不支援':
+      'Preview playback failed — this video may be damaged or in an unsupported format',
+  '重試': 'Retry',
+  '這支影片無法逐幀步進': 'This video cannot be frame-stepped',
+  '設入點 (I)': 'Set in (I)',
+  '設出點 (O)': 'Set out (O)',
+  '加入段落': 'Add segment',
+  '還沒有段落：移到入點按 I、出點按 O，再加入段落。':
+      'No segments yet: move to the in-point and press I, the out-point and press O, then add the segment.',
+  '段落（{0}）': 'Segments ({0})',
+  '總長 {0}': 'Total {0}',
+  '段落名稱（可空）': 'Segment name (optional)',
+  '實際 {0} – {1}（{2}）': 'Actual {0} – {1} ({2})',
+  '選取 {0} – {1}': 'Selected {0} – {1}',
+  '（入點提前 {0} 秒、出點延後 {1} 秒到關鍵幀）':
+      ' (in {0}s earlier, out {1}s later, to keyframes)',
+  '匯出方式': 'Export as',
+  '每段一個檔': 'One file per segment',
+  '合併一個檔': 'Merged into one file',
+  '開始匯出': 'Start export',
+  '讀取關鍵幀中…': 'Reading keyframes…',
+  '讀不到關鍵幀，無法剪輯這支影片': 'Could not read keyframes — this video cannot be cut',
+  '{0} 個關鍵幀': '{0} keyframes',
+  '入點 {0}': 'In {0}',
+  '出點 {0}': 'Out {0}',
+  '實際剪出 {0} – {1}': 'Actual cut {0} – {1}',
+  '無損剪輯：{0}': 'Lossless cut: {0}',
+  '無損剪輯合併：{0}': 'Lossless cut merge: {0}',
 };

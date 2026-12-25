@@ -25,6 +25,11 @@ const _entries = <_LicenseEntry>[
         'https://ffmpeg.org/download.html',
   ),
   _LicenseEntry('MKVToolNix 104.0', 'GPL-2.0\nhttps://mkvtoolnix.download/'),
+  _LicenseEntry(
+    'media_kit / libmpv (preview playback)',
+    'MIT / LGPL-2.1-or-later\nhttps://github.com/media-kit/media-kit\n'
+        'https://mpv.io',
+  ),
   _LicenseEntry('Flutter / Dart', 'BSD-3-Clause\nhttps://flutter.dev'),
 ];
 
