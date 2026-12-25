@@ -52,6 +52,11 @@ New-Item -ItemType Directory -Force $mkvDest | Out-Null
 Copy-Item (Join-Path $mkvmerge.Directory.FullName "*") $mkvDest -Recurse -Force
 # Drop the GUI to save space; CLI tools are what we ship.
 Remove-Item (Join-Path $mkvDest "mkvtoolnix-gui.exe") -Force -ErrorAction SilentlyContinue
+# Ship the MKVToolNix license text beside the other engines too
+# (upstream keeps it at doc/COPYING.txt inside the folder).
+$mkvCopying = Join-Path $mkvDest "doc\COPYING.txt"
+if (-not (Test-Path $mkvCopying)) { throw "MKVToolNix doc/COPYING.txt missing in archive" }
+Copy-Item $mkvCopying (Join-Path $OutDir "mkvtoolnix-LICENSE.txt") -Force
 
 # Smoke test: engines must actually run.
 & (Join-Path $OutDir "ffmpeg.exe") -hide_banner -version | Select-Object -First 1
@@ -61,8 +66,5 @@ if (($encoders -join "`n") -notmatch "libx264") { throw "ffmpeg build lacks libx
 & (Join-Path $mkvDest "mkvmerge.exe") --version
 & (Join-Path $mkvDest "mkvpropedit.exe") --version
 if (-not (Test-Path (Join-Path $OutDir "ffmpeg-LICENSE.txt"))) { throw "ffmpeg license missing" }
-$mkvLicense = Get-ChildItem $mkvDest -File |
-  Where-Object { $_.Name -match '^(LICENSE|COPYING)' } |
-  Select-Object -First 1
-if (-not $mkvLicense) { throw "MKVToolNix license file missing" }
+if (-not (Test-Path (Join-Path $OutDir "mkvtoolnix-LICENSE.txt"))) { throw "MKVToolNix license missing" }
 Write-Host "Engines staged in $OutDir"
