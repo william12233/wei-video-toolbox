@@ -2,13 +2,17 @@
 /// menus), right edges aligned, "?" only where needed.
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/crash_log.dart';
 import '../core/engine/engine_locator.dart';
 import '../core/jobs/job_queue.dart';
 import '../core/l10n.dart';
+import '../core/settings/settings_backup.dart';
 import '../core/settings/settings_store.dart';
 import '../core/fs/output_naming.dart';
 import '../core/update/update_service.dart';
@@ -36,6 +40,7 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   final Map<Engine, String?> _engineVersions = {};
+  bool _diagnosticsOpen = false;
   int? _historyCount;
   int? _historyBytes;
 
@@ -78,13 +83,78 @@ class _SettingsPageState extends State<SettingsPage> {
       ),
     );
     if (ok != true) return;
-    await DedupHistoryStore(AppPaths.dataDir).clearAll();
-    await _loadHistoryInfo();
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr('指紋紀錄已清除'))),
-      );
+    try {
+      await DedupHistoryStore(AppPaths.dataDir).clearAll();
+      await _loadHistoryInfo();
+      _snack(tr('指紋紀錄已清除'));
+    } catch (e, st) {
+      CrashLog.write('clear dedup history failed', e, st);
+      await _loadHistoryInfo();
+      _snack(tr('清除失敗，紀錄可能還在'));
     }
+  }
+
+  void _snack(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _exportSettings() async {
+    try {
+      final uri = await FilePicker.saveFile(
+        fileName: 'wvt-settings-backup.json',
+        bytes: utf8.encode(encodeSettingsBackup(widget.settings.snapshot)),
+        mimeType: 'application/json',
+      );
+      if (uri != null) _snack(tr('設定已匯出'));
+    } catch (e, st) {
+      CrashLog.write('settings export failed', e, st);
+      _snack(tr('匯出失敗'));
+    }
+  }
+
+  Future<void> _importSettings() async {
+    final files = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['json'],
+    );
+    final path = files.isEmpty ? null : files.first.path;
+    if (path == null) return;
+    try {
+      // Validate the whole file before applying anything.
+      final parsed = parseSettingsBackup(await File(path).readAsString());
+      await widget.settings.applyValues(parsed.values);
+      widget.jobs.copyConcurrency = widget.settings.intOf(
+        'copyConcurrency',
+        2,
+      );
+      widget.jobs.encodeConcurrency = widget.settings.intOf(
+        'encodeConcurrency',
+        1,
+      );
+      L10n.setLanguage(_language);
+      widget.onLanguageChanged();
+      if (mounted) setState(() {});
+      _snack(tr('設定已匯入'));
+    } on SettingsBackupException catch (e) {
+      CrashLog.write('settings import rejected: ${e.error} ${e.detail}');
+      _snack(switch (e.error) {
+        BackupError.versionTooNew => tr('這個備份檔是較新版本產生的，請先更新程式'),
+        BackupError.empty => tr('備份檔裡沒有可用的設定'),
+        _ => tr('備份檔格式不對，沒有套用任何設定'),
+      });
+    } catch (e, st) {
+      CrashLog.write('settings import failed', e, st);
+      _snack(tr('匯入失敗'));
+    }
+  }
+
+  String get _errorLogText {
+    final file = CrashLog.file;
+    if (!file.existsSync()) return tr('沒有錯誤紀錄');
+    return formatBytes(file.lengthSync());
   }
 
   @override
@@ -104,6 +174,30 @@ class _SettingsPageState extends State<SettingsPage> {
         'en' => AppLanguage.en,
         _ => AppLanguage.zhTw,
       };
+
+  Widget _diagnosticRow(String label, String value) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 92,
+            child: Text(
+              label,
+              style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+            ),
+          ),
+          Expanded(
+            child: SelectableText(
+              value,
+              style: const TextStyle(fontSize: 12),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -167,7 +261,6 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
             ],
           ),
-
           const SizedBox(height: space20),
           SectionTitle(tr('重複檢查')),
           SettingsCard(
@@ -178,7 +271,8 @@ class _SettingsPageState extends State<SettingsPage> {
                 options: const ['lifetime', 'session'],
                 labelOf: (scope) =>
                     scope == 'session' ? tr('只做當下') : tr('生涯去重'),
-                helpText: '生涯去重會記住每支掃過影片的完整指紋，之後跟全部舊紀錄（含已刪除的舊影片）比對；只做當下只比這次選的檔案，不讀也不寫紀錄。切換不會刪掉既有紀錄。',
+                helpText:
+                    '生涯去重會記住每支掃過影片的完整指紋，之後跟全部舊紀錄（含已刪除的舊影片）比對；只做當下只比這次選的檔案，不讀也不寫紀錄。切換不會刪掉既有紀錄。',
                 onChanged: (scope) async {
                   await settings.set('dedupScope', scope);
                   if (mounted) setState(() {});
@@ -195,8 +289,8 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
               DrawerRow<int>(
                 label: '同時掃描支數',
-                value: settings.intOf('dedupWorkers',
-                    Platform.numberOfProcessors.clamp(4, 8)),
+                value: settings.intOf(
+                    'dedupWorkers', Platform.numberOfProcessors.clamp(4, 8)),
                 options: const [2, 4, 6, 8],
                 labelOf: (n) => '$n',
                 onChanged: (n) async {
@@ -232,8 +326,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
                 child: Row(
                   children: [
-                    Text(tr('目前指紋紀錄'),
-                        style: const TextStyle(fontSize: 13)),
+                    Text(tr('目前指紋紀錄'), style: const TextStyle(fontSize: 13)),
                     const Spacer(),
                     Text(
                       _historyCount == null
@@ -249,9 +342,8 @@ class _SettingsPageState extends State<SettingsPage> {
                     ),
                     const SizedBox(width: space12),
                     TextButton(
-                      onPressed: (_historyCount ?? 0) == 0
-                          ? null
-                          : _clearHistory,
+                      onPressed:
+                          (_historyCount ?? 0) == 0 ? null : _clearHistory,
                       child: Text(tr('清除全部歷史')),
                     ),
                   ],
@@ -364,6 +456,65 @@ class _SettingsPageState extends State<SettingsPage> {
                           ),
                         ),
                       ),
+                    ],
+                  ),
+                ),
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: space8,
+                  vertical: 6,
+                ),
+                child: Row(
+                  children: [
+                    Text(tr('設定備份'), style: const TextStyle(fontSize: 13)),
+                    HelpIcon(
+                      '只匯出設定本身，不含指紋紀錄、路徑或任何個人資料。匯入時整個檔案驗證通過才套用，壞檔不會改到任何設定。',
+                    ),
+                    const Spacer(),
+                    TextButton(
+                      onPressed: _exportSettings,
+                      child: Text(tr('匯出設定')),
+                    ),
+                    TextButton(
+                      onPressed: _importSettings,
+                      child: Text(tr('匯入設定')),
+                    ),
+                  ],
+                ),
+              ),
+              InkWell(
+                borderRadius: BorderRadius.circular(innerRadius),
+                onTap: () =>
+                    setState(() => _diagnosticsOpen = !_diagnosticsOpen),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: space8,
+                    vertical: 9,
+                  ),
+                  child: Row(
+                    children: [
+                      Text(tr('診斷資訊'), style: const TextStyle(fontSize: 13)),
+                      const Spacer(),
+                      Icon(
+                        _diagnosticsOpen
+                            ? Icons.expand_less
+                            : Icons.expand_more,
+                        size: 18,
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              if (_diagnosticsOpen)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(space8, 0, space8, space8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _diagnosticRow(tr('資料資料夾'), AppPaths.dataDir.path),
+                      _diagnosticRow(tr('錯誤紀錄'), _errorLogText),
+                      _diagnosticRow('engines', AppPaths.enginesDir.path),
                     ],
                   ),
                 ),

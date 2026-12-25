@@ -14,6 +14,10 @@ on:
         description: "stable or preview"
         required: true
         default: "preview"
+        type: choice
+        options:
+          - stable
+          - preview
       version:
         description: "Version without v, e.g. 0.1.0 or 0.1.0-preview.1"
         required: true
@@ -37,6 +41,16 @@ jobs:
             $version = "${{ github.ref_name }}".TrimStart("v")
             $channel = if ($version -match "-preview\.") { "preview" } else { "stable" }
           }
+          if ($version -notmatch '^\d+\.\d+\.\d+(-preview\.\d+)?$') {
+            throw "version '$version' must look like 0.1.0 or 0.1.0-preview.1"
+          }
+          $isPreview = $version -match "-preview\."
+          if ($isPreview -and $channel -ne "preview") {
+            throw "preview version requires the preview channel"
+          }
+          if (-not $isPreview -and $channel -ne "stable") {
+            throw "stable version requires the stable channel"
+          }
           $core = ($version -split "-")[0]
           "version=$version" >> $env:GITHUB_OUTPUT
           "core=$core" >> $env:GITHUB_OUTPUT
@@ -54,8 +68,13 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - name: l10n hard-coded string check
         run: python tool/check_l10n.py
+      - name: Silent catch check
+        run: python tool/check_silent_catch.py
       - run: flutter analyze
-      - run: flutter test test/core_test.dart test/remux_logic_test.dart test/mkv_logic_test.dart test/app_test.dart
+      - name: Unit tests (same list as CI)
+        run: flutter test test/core_test.dart test/remux_logic_test.dart test/mkv_logic_test.dart test/cut_logic_test.dart test/dedup_logic_test.dart test/app_test.dart test/settings_backup_test.dart
+      - name: UI self-check (screenshots + invariants)
+        run: flutter test test/ui_self_check_test.dart
       - name: Fetch pinned engines (SHA-256 verified)
         shell: pwsh
         run: pwsh tool/fetch_engines.ps1 -OutDir "$env:RUNNER_TEMP\engines"
@@ -63,7 +82,7 @@ jobs:
         shell: pwsh
         env:
           WVT_ENGINE_DIR: ${{ runner.temp }}\engines
-        run: flutter test test/engine_integration_test.dart
+        run: flutter test test/engine_integration_test.dart test/dedup_crop_integration_test.dart
       - name: Build Windows release
         shell: pwsh
         run: |
@@ -92,9 +111,15 @@ jobs:
         shell: pwsh
         run: |
           choco install innosetup -y --no-progress
-          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/jrsoftware/issrc/main/Files/Languages/ChineseTraditional.isl" -OutFile installer\ChineseTraditional.isl
+          # Pinned commit + SHA-256, same fail-closed rule as engines.
+          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/jrsoftware/issrc/72a1cb3303bf496058803e7cb78443f4ff0d5a6a/Files/Languages/ChineseTraditional.isl" -OutFile installer\ChineseTraditional.isl
+          $islHash = (Get-FileHash installer\ChineseTraditional.isl -Algorithm SHA256).Hash.ToLower()
+          if ($islHash -ne "368a84923b6af835d89ba36e04d1e6a667b2b6afd25f09f243703b337018f6ab") {
+            throw "ChineseTraditional.isl SHA-256 mismatch: $islHash"
+          }
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" `
             "/DMyAppVersion=${{ steps.ver.outputs.version }}" `
+            "/DMyVersionInfo=${{ steps.ver.outputs.core }}.${{ github.run_number }}" `
             "/DSourceDir=$PWD\build\windows\x64\runner\Release" `
             "/O$PWD\dist" `
             installer\wvt.iss

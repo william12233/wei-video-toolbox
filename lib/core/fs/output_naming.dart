@@ -140,6 +140,7 @@ Future<int?> freeSpaceBytes(String dir) async {
     final kb = int.tryParse(lines[1].trim());
     return kb == null ? null : kb * 1024;
   } catch (_) {
+    // Free-space probe is advisory; unknown means "do not block".
     return null;
   }
 }

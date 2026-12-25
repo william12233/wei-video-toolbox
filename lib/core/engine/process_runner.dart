@@ -114,6 +114,8 @@ class RunningProcess {
         _process.kill(ProcessSignal.sigkill);
       }
     } catch (_) {
+      // taskkill itself failed (process may already be gone);
+      // fall back to killing the direct child.
       _process.kill(ProcessSignal.sigkill);
     }
   }
@@ -142,18 +144,16 @@ class ProcessRunner {
         .transform(utf8.decoder)
         .transform(const LineSplitter())
         .listen((line) {
-          stdoutBuf.writeln(line);
-          onLine?.call(line);
-        })
-        .asFuture<void>();
+      stdoutBuf.writeln(line);
+      onLine?.call(line);
+    }).asFuture<void>();
     final stderrDone = process.stderr
         .transform(utf8.decoder)
         .transform(const LineSplitter())
         .listen((line) {
-          stderrBuf.writeln(line);
-          onLine?.call(line);
-        })
-        .asFuture<void>();
+      stderrBuf.writeln(line);
+      onLine?.call(line);
+    }).asFuture<void>();
     final done = () async {
       final code = await process.exitCode;
       await Future.wait([stdoutDone, stderrDone]);

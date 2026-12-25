@@ -13,6 +13,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import '../../core/crash_log.dart';
 import '../../core/engine/engine_locator.dart';
 import 'dedup_history.dart';
 import 'dedup_logic.dart';
@@ -77,7 +78,8 @@ Future<({Uint8List stdout, String stderr})?> _runBinary(
   Process process;
   try {
     process = await Process.start(exe, args);
-  } catch (_) {
+  } catch (e, st) {
+    CrashLog.write('dedup frame extraction start failed', e, st);
     return null;
   }
   final outChunks = <List<int>>[];

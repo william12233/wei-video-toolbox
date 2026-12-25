@@ -13,11 +13,11 @@ enum Engine { ffmpeg, ffprobe, mkvmerge, mkvpropedit }
 
 extension EngineName on Engine {
   String get binaryName => switch (this) {
-    Engine.ffmpeg => 'ffmpeg',
-    Engine.ffprobe => 'ffprobe',
-    Engine.mkvmerge => 'mkvmerge',
-    Engine.mkvpropedit => 'mkvpropedit',
-  };
+        Engine.ffmpeg => 'ffmpeg',
+        Engine.ffprobe => 'ffprobe',
+        Engine.mkvmerge => 'mkvmerge',
+        Engine.mkvpropedit => 'mkvpropedit',
+      };
 }
 
 class EngineLocator {
@@ -78,6 +78,8 @@ class EngineLocator {
       if (out.isEmpty) return null;
       return out.split('\n').first.trim();
     } catch (_) {
+      // Missing/broken engine: settings shows 找不到, which is
+      // the user-facing signal; probing must not throw.
       return null;
     }
   }

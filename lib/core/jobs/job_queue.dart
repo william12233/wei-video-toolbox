@@ -138,9 +138,8 @@ class JobQueue extends ChangeNotifier {
   void _pump() {
     for (final job in jobs) {
       if (job.status != JobStatus.queued) continue;
-      final limit = job.kind == JobKind.copy
-          ? copyConcurrency
-          : encodeConcurrency;
+      final limit =
+          job.kind == JobKind.copy ? copyConcurrency : encodeConcurrency;
       if (_runningOf(job.kind) >= limit) continue;
       _start(job);
     }
@@ -163,9 +162,8 @@ class JobQueue extends ChangeNotifier {
     } catch (e) {
       job.error = EngineError.unknown;
       job._appendLog('$e');
-      job.status = job._cancelRequested
-          ? JobStatus.cancelled
-          : JobStatus.failed;
+      job.status =
+          job._cancelRequested ? JobStatus.cancelled : JobStatus.failed;
     }
     notifyListeners();
     _pump();
@@ -234,7 +232,10 @@ Future<String> produceVerifiedOutput({
     try {
       final temp = File(tempPath);
       if (await temp.exists()) await temp.delete();
-    } catch (_) {}
+    } catch (_) {
+      // Temp cleanup is best-effort; the original error below
+      // is the one the user sees.
+    }
     rethrow;
   }
 }

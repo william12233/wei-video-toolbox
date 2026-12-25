@@ -1,47 +1,16 @@
-/// App paths + JSON settings.
-///
-/// Data location rule (decided 2026-12-25): the portable build
-/// (a `portable.txt` marker beside the exe) keeps its data in a
-/// `data/` folder beside the program; the installed build keeps
-/// data under `%APPDATA%/Wei Video Toolbox`. The identity (exe
-/// name, AppId, data folder) never changes across versions or
-/// channels, so stable and preview overlay-update each other.
+/// JSON settings store. Settings only — no media data, no
+/// credentials ever go in here. Data locations live in
+/// app_paths.dart.
 library;
 
 import 'dart:convert';
 import 'dart:io';
 
-class AppPaths {
-  AppPaths._();
+import '../crash_log.dart';
+import 'app_paths.dart';
 
-  static String get exeDir => File(Platform.resolvedExecutable).parent.path;
+export 'app_paths.dart';
 
-  static bool get isPortable =>
-      File('$exeDir${Platform.pathSeparator}portable.txt').existsSync();
-
-  /// Test/dev override.
-  static String? get _override => Platform.environment['WVT_DATA_DIR'];
-
-  static Directory get dataDir {
-    final override = _override;
-    if (override != null && override.isNotEmpty) return Directory(override);
-    if (isPortable) {
-      return Directory('$exeDir${Platform.pathSeparator}data');
-    }
-    final appData = Platform.environment['APPDATA'];
-    if (Platform.isWindows && appData != null && appData.isNotEmpty) {
-      return Directory('$appData${Platform.pathSeparator}Wei Video Toolbox');
-    }
-    final home = Platform.environment['HOME'] ?? '.';
-    return Directory('$home/.local/share/wei-video-toolbox');
-  }
-
-  static Directory get enginesDir =>
-      Directory('$exeDir${Platform.pathSeparator}engines');
-}
-
-/// Tiny JSON settings store. Settings only — no media data, no
-/// credentials ever go in here.
 class SettingsStore {
   SettingsStore(this._file, this._values);
 
@@ -51,7 +20,10 @@ class SettingsStore {
   /// In-memory store for tests.
   factory SettingsStore.inMemory([Map<String, Object?> values = const {}]) {
     return SettingsStore(
-      File('settings-test.json'),
+      File(
+        '${Directory.systemTemp.path}${Platform.pathSeparator}'
+        'wvt-settings-test-${DateTime.now().microsecondsSinceEpoch}.json',
+      ),
       Map<String, Object?>.of(values),
     );
   }
@@ -64,13 +36,22 @@ class SettingsStore {
     try {
       if (await file.exists()) {
         final decoded = jsonDecode(await file.readAsString());
-        if (decoded is Map<String, Object?>) values = decoded;
+        if (decoded is Map<String, Object?>) {
+          values = decoded;
+        } else {
+          CrashLog.write('settings.json is not a JSON object; defaults used');
+        }
       }
-    } catch (_) {
-      // Corrupt settings fall back to defaults; never block startup.
+    } catch (e, st) {
+      // Corrupt settings fall back to defaults; never block
+      // startup, but leave a trace in the crash log.
+      CrashLog.write('settings.json unreadable; defaults used', e, st);
     }
     return SettingsStore(file, values);
   }
+
+  /// Raw values snapshot (for settings backup export).
+  Map<String, Object?> get snapshot => Map<String, Object?>.of(_values);
 
   String stringOf(String key, String fallback) {
     final v = _values[key];
@@ -89,13 +70,30 @@ class SettingsStore {
 
   Future<void> set(String key, Object? value) async {
     _values[key] = value;
+    await _persist();
+  }
+
+  /// Apply validated backup values in one write. Keys absent
+  /// from [values] keep their current setting.
+  Future<void> applyValues(Map<String, Object> values) async {
+    _values.addAll(values);
+    await _persist();
+  }
+
+  Future<void> _persist() async {
     try {
       await _file.parent.create(recursive: true);
-      await _file.writeAsString(
+      // Write-then-rename so a crash mid-write cannot truncate
+      // the only settings file.
+      final tmp = File('${_file.path}.tmp');
+      await tmp.writeAsString(
         const JsonEncoder.withIndent('  ').convert(_values),
+        flush: true,
       );
-    } catch (_) {
+      await tmp.rename(_file.path);
+    } catch (e, st) {
       // A failed settings write must not crash the app.
+      CrashLog.write('settings write failed', e, st);
     }
   }
 }

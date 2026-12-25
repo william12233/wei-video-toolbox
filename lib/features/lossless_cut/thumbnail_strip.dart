@@ -116,7 +116,9 @@ class ThumbnailStrip {
             // One failed thumbnail must not fail the strip.
             try {
               if (await temp.exists()) await temp.delete();
-            } catch (_) {}
+            } catch (_) {
+              // Best-effort temp cleanup; strip continues.
+            }
             continue;
           }
         }

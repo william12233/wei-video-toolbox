@@ -4,13 +4,15 @@ library;
 
 import 'dart:io';
 
-import 'settings/settings_store.dart';
+import 'settings/app_paths.dart';
 
 class CrashLog {
   CrashLog._();
 
-  static File get _file =>
+  static File get file =>
       File('${AppPaths.dataDir.path}${Platform.pathSeparator}crash.log');
+
+  static File get _file => file;
 
   static void write(String message, [Object? error, StackTrace? stack]) {
     try {

@@ -10,12 +10,21 @@
 #ifndef SourceDir
   #define SourceDir "..\build\windows\x64\runner\Release"
 #endif
+#ifndef MyVersionInfo
+  #define MyVersionInfo "0.1.0.1"
+#endif
 
 [Setup]
 AppId={{60056F73-47FF-41B2-8135-0F94991F46CC}
 AppName=Wei Video Toolbox
 AppVersion={#MyAppVersion}
 AppPublisher=Wei
+AppPublisherURL=https://github.com/william12233/wei-video-toolbox
+VersionInfoVersion={#MyVersionInfo}
+VersionInfoProductVersion={#MyVersionInfo}
+MinVersion=10.0
+CloseApplications=yes
+RestartApplications=no
 DefaultDirName={autopf}\Wei Video Toolbox
 DefaultGroupName=Wei Video Toolbox
 DisableProgramGroupPage=yes
@@ -44,4 +53,6 @@ Name: "{group}\Wei Video Toolbox"; Filename: "{app}\WVT.exe"
 Name: "{autodesktop}\Wei Video Toolbox"; Filename: "{app}\WVT.exe"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\WVT.exe"; Description: "{cm:LaunchProgram,Wei Video Toolbox}"; Flags: nowait postinstall skipifsilent
+; No skipifsilent: the in-app updater runs this installer with
+; /SILENT and exits; the app must come back by itself.
+Filename: "{app}\WVT.exe"; Description: "{cm:LaunchProgram,Wei Video Toolbox}"; Flags: nowait postinstall

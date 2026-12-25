@@ -17,9 +17,20 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - name: l10n hard-coded string check
         run: python3 tool/check_l10n.py
+      - name: Silent catch check
+        run: python3 tool/check_silent_catch.py
       - run: flutter analyze
       - name: Unit tests
-        run: flutter test test/core_test.dart test/remux_logic_test.dart test/mkv_logic_test.dart test/cut_logic_test.dart test/dedup_logic_test.dart test/app_test.dart
+        run: flutter test test/core_test.dart test/remux_logic_test.dart test/mkv_logic_test.dart test/cut_logic_test.dart test/dedup_logic_test.dart test/app_test.dart test/settings_backup_test.dart
+      - name: UI self-check (screenshots + invariants)
+        run: flutter test test/ui_self_check_test.dart
+      - name: Upload UI self-check screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-self-check
+          path: build/ui-self-check/
+          if-no-files-found: ignore
 
   windows:
     runs-on: windows-latest
@@ -47,6 +58,9 @@ jobs:
           Copy-Item "$env:RUNNER_TEMP\engines" "$release\engines" -Recurse
           if (-not (Test-Path "$release\WVT.exe")) { throw "WVT.exe missing" }
           if (-not (Test-Path "$release\engines\ffmpeg.exe")) { throw "ffmpeg missing" }
+          if (-not (Test-Path "$release\engines\ffprobe.exe")) { throw "ffprobe missing" }
           if (-not (Test-Path "$release\engines\mkvtoolnix\mkvmerge.exe")) { throw "mkvmerge missing" }
+          if (-not (Test-Path "$release\engines\mkvtoolnix\mkvpropedit.exe")) { throw "mkvpropedit missing" }
+          if (-not (Test-Path "$release\libmpv-2.dll")) { throw "libmpv missing" }
           & "$release\engines\ffmpeg.exe" -hide_banner -version | Select-Object -First 1
           & "$release\engines\mkvtoolnix\mkvmerge.exe" --version

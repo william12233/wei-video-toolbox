@@ -21,7 +21,7 @@ main.dart                  入口，只接線（設定載入、語言、佇列�
 葉模組（誰都能 import，它們不 import 頁面）：
    app/design_tokens, app/theme, app/shared_widgets, app/file_intake,
    core/l10n, core/crash_log,
-   core/settings/   AppPaths（可攜/安裝資料位置）+ JSON 設定
+   core/settings/   AppPaths（可攜/安裝資料位置）+ JSON 設定 + 備份
    core/engine/     引擎定位、程序執行（進度/取消殺程序樹/錯誤分類）
    core/probe/      ffprobe 探測模型、關鍵幀時間清單（packet flags 串流讀取）
    core/fs/         檔名規則、衝突加序號、資料夾展開、磁碟空間
@@ -144,4 +144,15 @@ main.dart                  入口，只接線（設定載入、語言、佇列�
   啟動失敗（進度 <5%）自動退回並顯示實際編碼器，走工作
   佇列逐支進度可取消，失敗標原因不留半成品。不擴充上下
   黑邊。
-- **第4期 打磨發布**：截圖自檢、文件、正式 0.1.0。
+- **第4期 打磨（已完成，未發布）**：UI 截圖自檢進 CI
+  （`test/ui_self_check_test.dart`，五工具＋設定＋授權＋
+  更新彈窗＋佇列，斷言同心圓角/右緣對齊/「?」貼齊/無
+  tooltip 無勾無膠囊/對比度/密度，截圖作 CI artifact）；
+  設定備份匯出/匯入（白名單、壞檔不套用，
+  `core/settings/settings_backup.dart`）；關於頁診斷摺疊；
+  靜默 catch 全查＋`tool/check_silent_catch.py` 擋 CI；
+  去重/去黑邊結果清單 sliver 虛擬化；授權頁補齊直接依賴、
+  引擎授權檔隨包出貨；build.yml 與 ci.yml 測試清單一致、
+  版本格式與通道驗證、installer 版本資訊與靜默更新重啟。
+  CHANGELOG 0.1.0 條列已備。**尚未發布**：等 Chou 開口
+  打包，真機驗收（五功能手感、覆蓋更新、安裝器）未做。

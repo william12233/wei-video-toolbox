@@ -13,6 +13,7 @@ import '../../app/design_tokens.dart';
 import '../../app/file_intake.dart';
 import '../../app/shared_widgets.dart';
 import '../../app/tool_registry.dart';
+import '../../core/crash_log.dart';
 import '../../core/engine/engine_locator.dart';
 import '../../core/engine/process_runner.dart';
 import '../../core/fs/output_naming.dart';
@@ -20,6 +21,8 @@ import '../../core/jobs/job_queue.dart';
 import '../../core/l10n.dart';
 import '../../core/probe/media_probe.dart';
 import 'mkv_logic.dart';
+
+part 'mkv_page_widgets.dart';
 
 class _MkvEntry {
   _MkvEntry(this.path);
@@ -97,7 +100,8 @@ class _MkvPageState extends State<MkvPage> {
       }
       entry.info = info;
       entry.edits = [for (final t in info.tracks) TrackEdit.fromTrack(t)];
-    } catch (e) {
+    } catch (e, st) {
+      CrashLog.write('probe failed: ${entry.path}', e, st);
       entry.error = '$e';
     }
     if (mounted) setState(() {});
@@ -313,9 +317,9 @@ class _MkvPageState extends State<MkvPage> {
             onClear: _entries.isEmpty
                 ? null
                 : () => setState(() {
-                    _entries.clear();
-                    _selected = 0;
-                  }),
+                      _entries.clear();
+                      _selected = 0;
+                    }),
             extra: [
               FilledButton.tonalIcon(
                 onPressed: () async {
@@ -435,9 +439,8 @@ class _MkvPageState extends State<MkvPage> {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 13,
-                        fontWeight: selected
-                            ? FontWeight.w600
-                            : FontWeight.w400,
+                        fontWeight:
+                            selected ? FontWeight.w600 : FontWeight.w400,
                         color: selected
                             ? scheme.onPrimaryContainer
                             : scheme.onSurface,
@@ -448,18 +451,18 @@ class _MkvPageState extends State<MkvPage> {
                       entry.error != null
                           ? tr('讀不到這個檔案的規格')
                           : info == null
-                          ? tr('讀取中…')
-                          : '${formatDuration(info.durationSeconds)} · '
-                                '${trf('{0} 條軌道', [info.tracks.length])}'
-                                ' · ${_entryCanPropedit(entry) ? tr('只改標籤：原地修改，不產生新檔') : tr('增刪軌道：輸出新檔，原始檔不動')}',
+                              ? tr('讀取中…')
+                              : '${formatDuration(info.durationSeconds)} · '
+                                  '${trf('{0} 條軌道', [info.tracks.length])}'
+                                  ' · ${_entryCanPropedit(entry) ? tr('只改標籤：原地修改，不產生新檔') : tr('增刪軌道：輸出新檔，原始檔不動')}',
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 11.5,
                         color: entry.error != null
                             ? scheme.error
                             : selected
-                            ? scheme.onPrimaryContainer
-                            : scheme.onSurfaceVariant,
+                                ? scheme.onPrimaryContainer
+                                : scheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -558,12 +561,12 @@ class _MkvPageState extends State<MkvPage> {
   }
 
   String _typeLabel(TrackType type) => switch (type) {
-    TrackType.video => tr('影片'),
-    TrackType.audio => tr('音訊'),
-    TrackType.subtitle => tr('字幕'),
-    TrackType.attachment => tr('附件'),
-    _ => tr('資料'),
-  };
+        TrackType.video => tr('影片'),
+        TrackType.audio => tr('音訊'),
+        TrackType.subtitle => tr('字幕'),
+        TrackType.attachment => tr('附件'),
+        _ => tr('資料'),
+      };
 
   Widget _trackEditor(_MkvEntry entry, int index) {
     final scheme = Theme.of(context).colorScheme;
@@ -637,20 +640,20 @@ class _MkvPageState extends State<MkvPage> {
                 onPressed: index == 0
                     ? null
                     : () => setState(() {
-                        final item = entry.edits.removeAt(index);
-                        entry.edits.insert(index - 1, item);
-                        entry.orderChanged = true;
-                      }),
+                          final item = entry.edits.removeAt(index);
+                          entry.edits.insert(index - 1, item);
+                          entry.orderChanged = true;
+                        }),
               ),
               SmallIconButton(
                 icon: Icons.keyboard_arrow_down,
                 onPressed: index == entry.edits.length - 1
                     ? null
                     : () => setState(() {
-                        final item = entry.edits.removeAt(index);
-                        entry.edits.insert(index + 1, item);
-                        entry.orderChanged = true;
-                      }),
+                          final item = entry.edits.removeAt(index);
+                          entry.edits.insert(index + 1, item);
+                          entry.orderChanged = true;
+                        }),
               ),
             ],
           ),
@@ -709,123 +712,3 @@ class _MkvPageState extends State<MkvPage> {
 
 /// Language selector: expanding chip row in a dialog-free
 /// popup anchored to the button; writes BCP-47 codes.
-class _LanguagePicker extends StatelessWidget {
-  const _LanguagePicker({required this.value, required this.onChanged});
-  final String value;
-  final ValueChanged<String> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final options = commonLanguages.contains(value)
-        ? commonLanguages
-        : [value, ...commonLanguages];
-    return PopupMenuButton<String>(
-      initialValue: value,
-      onSelected: onChanged,
-      itemBuilder: (context) => [
-        for (final code in options)
-          PopupMenuItem<String>(
-            value: code,
-            height: 34,
-            child: Text(
-              languageDisplayName(code),
-              style: const TextStyle(fontSize: 12.5),
-            ),
-          ),
-      ],
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-        decoration: BoxDecoration(
-          color: scheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(innerRadius),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              languageDisplayName(value),
-              style: const TextStyle(fontSize: 12.5),
-            ),
-            Icon(Icons.expand_more, size: 15, color: scheme.onSurfaceVariant),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Localized display name for a language code. The code itself
-/// is what gets written into the file.
-String languageDisplayName(String code) {
-  return switch (code) {
-    'und' => tr('未指定'),
-    'zh-TW' => tr('繁體中文'),
-    'zh-CN' => tr('簡體中文'),
-    'ja' => tr('日文'),
-    'en' => tr('英文'),
-    'ko' => tr('韓文'),
-    'yue' => tr('粵語'),
-    'fr' => tr('法文'),
-    'de' => tr('德文'),
-    'es' => tr('西班牙文'),
-    'pt' => tr('葡萄牙文'),
-    'ru' => tr('俄文'),
-    'it' => tr('義大利文'),
-    'th' => tr('泰文'),
-    'vi' => tr('越南文'),
-    'id' => tr('印尼文'),
-    'ms' => tr('馬來文'),
-    'hi' => tr('印地文'),
-    'ar' => tr('阿拉伯文'),
-    _ => code,
-  };
-}
-
-class _FlagToggle extends StatelessWidget {
-  const _FlagToggle({
-    required this.label,
-    required this.value,
-    required this.onChanged,
-    this.helpText,
-  });
-  final String label;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-  final String? helpText;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Material(
-          color: value
-              ? scheme.primaryContainer
-              : scheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(chipRadius),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: () => onChanged(!value),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-              child: Text(
-                label,
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: value ? FontWeight.w600 : FontWeight.w400,
-                  color: value
-                      ? scheme.onPrimaryContainer
-                      : scheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-          ),
-        ),
-        if (helpText != null) HelpIcon(helpText!),
-        const SizedBox(width: 4),
-      ],
-    );
-  }
-}

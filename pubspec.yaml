@@ -1,5 +1,5 @@
 name: wei_video_toolbox
-description: "WVT — Wei Video Toolbox. Windows-only video toolbox: lossless remux, MKV track editing, and more."
+description: "WVT — Wei Video Toolbox. Windows-only video toolbox: lossless remux, MKV track editing, lossless cut, duplicate check, black-bar crop."
 publish_to: "none"
 
 # Version is overridden by CI from the git tag (see .github/workflows/build.yml).

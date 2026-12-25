@@ -60,8 +60,7 @@ class _CropPageState extends State<CropPage> {
   int _total = 0;
   String? _notice;
 
-  bool get _recursive =>
-      widget.services.settings.boolOf('recursiveScan', true);
+  bool get _recursive => widget.services.settings.boolOf('recursiveScan', true);
 
   @override
   void initState() {
@@ -141,8 +140,7 @@ class _CropPageState extends State<CropPage> {
                   box: 384,
                 );
                 if (frame != null) {
-                  frames[i] =
-                      (w: frame.width, h: frame.height, rgb: frame.rgb);
+                  frames[i] = (w: frame.width, h: frame.height, rgb: frame.rgb);
                 }
               }
             }
@@ -221,9 +219,8 @@ class _CropPageState extends State<CropPage> {
             if (mounted) {
               setState(() {
                 item.status = 'failed';
-                item.exportError = e is EngineException
-                    ? _errorText(e)
-                    : trf('轉檔失敗：{0}', [e]);
+                item.exportError =
+                    e is EngineException ? _errorText(e) : trf('轉檔失敗：{0}', [e]);
               });
             }
             rethrow;
@@ -286,8 +283,7 @@ class _CropPageState extends State<CropPage> {
               onStarted: ctx.attach,
               onLine: (line) {
                 ctx.log(line);
-                final fraction =
-                    ffmpegProgressFraction(line, item.durationSec);
+                final fraction = ffmpegProgressFraction(line, item.durationSec);
                 if (fraction != null) {
                   if (fraction > maxProgress) maxProgress = fraction;
                   ctx.progress(fraction);
@@ -356,16 +352,15 @@ class _CropPageState extends State<CropPage> {
                           child: Stack(
                             fit: StackFit.expand,
                             children: [
-                              Image.memory(item.previewJpeg!,
-                                  fit: BoxFit.fill),
+                              Image.memory(item.previewJpeg!, fit: BoxFit.fill),
                               Positioned(
                                 left: 0,
                                 width: w * left,
                                 top: 0,
                                 bottom: 0,
                                 child: Container(
-                                    color: scheme.primary
-                                        .withValues(alpha: 0.35)),
+                                    color:
+                                        scheme.primary.withValues(alpha: 0.35)),
                               ),
                               Positioned(
                                 right: 0,
@@ -373,8 +368,8 @@ class _CropPageState extends State<CropPage> {
                                 top: 0,
                                 bottom: 0,
                                 child: Container(
-                                    color: scheme.primary
-                                        .withValues(alpha: 0.35)),
+                                    color:
+                                        scheme.primary.withValues(alpha: 0.35)),
                               ),
                             ],
                           ),
@@ -427,14 +422,13 @@ class _CropPageState extends State<CropPage> {
                   ),
                   Text(
                     trf('裁切後約 {0}×{1}', [
-                      cropPixels(
-                              CropDecision(left: left, right: right),
+                      cropPixels(CropDecision(left: left, right: right),
                               item.width)
                           .w,
                       item.height,
                     ]),
-                    style: TextStyle(
-                        fontSize: 12, color: scheme.onSurfaceVariant),
+                    style:
+                        TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -469,9 +463,8 @@ class _CropPageState extends State<CropPage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: strong
-            ? scheme.primaryContainer
-            : scheme.surfaceContainerHighest,
+        color:
+            strong ? scheme.primaryContainer : scheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(chipRadius),
         border: Border.all(color: scheme.outlineVariant, width: 0.6),
       ),
@@ -480,9 +473,7 @@ class _CropPageState extends State<CropPage> {
         style: TextStyle(
           fontSize: 10.5,
           fontWeight: strong ? FontWeight.w700 : FontWeight.w500,
-          color: strong
-              ? scheme.onPrimaryContainer
-              : scheme.onSurfaceVariant,
+          color: strong ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
         ),
       ),
     );
@@ -501,8 +492,7 @@ class _CropPageState extends State<CropPage> {
             value: decision.selected,
             onChanged: selectable
                 ? (v) => setState(() {
-                      item.decision =
-                          decision.copyWith(selected: v ?? false);
+                      item.decision = decision.copyWith(selected: v ?? false);
                     })
                 : null,
           ),
@@ -541,14 +531,17 @@ class _CropPageState extends State<CropPage> {
                   '${formatDuration(item.durationSec)} · '
                   '${formatBytes(item.size)}'
                   '${item.height > 0 ? ' · ${item.width}×${item.height}' : ''}'
-                  '${decision.cropped ? ' · ${trf('黑邊左 {0}% 右 {1}%', [(decision.left * 100).toStringAsFixed(1), (decision.right * 100).toStringAsFixed(1)])}' : ''}',
-                  style: TextStyle(
-                      fontSize: 11.5, color: scheme.onSurfaceVariant),
+                  '${decision.cropped ? ' · ${trf('黑邊左 {0}% 右 {1}%', [
+                          (decision.left * 100).toStringAsFixed(1),
+                          (decision.right * 100).toStringAsFixed(1)
+                        ])}' : ''}',
+                  style:
+                      TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant),
                 ),
                 Text(
                   decision.note,
-                  style: TextStyle(
-                      fontSize: 11.5, color: scheme.onSurfaceVariant),
+                  style:
+                      TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant),
                 ),
                 if (item.status.isNotEmpty)
                   Text(
@@ -570,8 +563,7 @@ class _CropPageState extends State<CropPage> {
                 Wrap(spacing: 5, runSpacing: 5, children: [
                   if (decision.kind == CropKind.auto)
                     _badge(tr('建議裁切'), strong: true),
-                  if (decision.kind == CropKind.review)
-                    _badge(tr('需確認')),
+                  if (decision.kind == CropKind.review) _badge(tr('需確認')),
                   if (decision.kind == CropKind.none) _badge(tr('不裁切')),
                 ]),
               ],
@@ -586,23 +578,30 @@ class _CropPageState extends State<CropPage> {
     );
   }
 
-  Widget _section(String title, List<_CropItem> items) {
-    if (items.isEmpty) return const SizedBox.shrink();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SizedBox(height: space12),
-        SectionTitle(title),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
-            child: Column(
-              children: [for (final item in items) _itemRow(item)],
+  /// One result section as slivers: rows build lazily, so a
+  /// folder with thousands of videos scrolls without building
+  /// every row up front.
+  List<Widget> _sectionSlivers(String title, List<_CropItem> items) {
+    if (items.isEmpty) return const [];
+    return [
+      SliverPadding(
+        padding: const EdgeInsets.fromLTRB(space14, space12, space14, 0),
+        sliver: SliverToBoxAdapter(child: SectionTitle(title)),
+      ),
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: space14),
+        sliver: SliverList.builder(
+          itemCount: items.length,
+          itemBuilder: (context, i) => Card(
+            margin: const EdgeInsets.only(bottom: space8),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(10, 6, 10, 6),
+              child: _itemRow(items[i]),
             ),
           ),
         ),
-      ],
-    );
+      ),
+    ];
   }
 
   @override
@@ -610,91 +609,97 @@ class _CropPageState extends State<CropPage> {
     final scheme = Theme.of(context).colorScheme;
     final selectedCount =
         _items.where((i) => i.decision.selected && i.decision.cropped).length;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(space14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(tr('去黑邊轉直立'),
-              style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: space8),
-          Text(
-            tr('偵測左右純黑邊並裁成直立 MP4，輸出到來源資料夾的「裁切結果」，原始檔不動。字幕軌不保留進輸出檔。'),
-            style:
-                TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: space12),
-          IntakeButtons(
-            onAddFiles: () async {
-              final files = await pickFiles(videoExtensions.toList());
-              if (files.isNotEmpty) _addPaths(files);
-            },
-            onAddFolder: () async {
-              final folder = await pickFolder();
-              if (folder != null) _addPaths([folder]);
-            },
-            onClear: _paths.isEmpty || _scanning
-                ? null
-                : () => setState(() {
-                      _paths.clear();
-                      _items = [];
-                    }),
-            extra: [
-              FilledButton.icon(
-                onPressed: _paths.isEmpty || _scanning ? null : _scan,
-                icon: const Icon(Icons.search, size: 17),
-                label: Text(tr('開始偵測')),
-              ),
-              if (_scanning)
-                TextButton(
-                  onPressed: _cancelRequested
-                      ? null
-                      : () => setState(() => _cancelRequested = true),
-                  child: Text(_cancelRequested ? tr('取消中…') : tr('取消')),
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(space14, space14, space14, 0),
+          sliver: SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(tr('去黑邊轉直立'),
+                    style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: space8),
+                Text(
+                  tr('偵測左右純黑邊並裁成直立 MP4，輸出到來源資料夾的「裁切結果」，原始檔不動。字幕軌不保留進輸出檔。'),
+                  style:
+                      TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant),
                 ),
-              FilledButton.icon(
-                onPressed: selectedCount == 0 ? null : _exportSelected,
-                icon: const Icon(Icons.crop, size: 17),
-                label: Text(trf('裁切選取（{0}）', [selectedCount])),
-              ),
-            ],
+                const SizedBox(height: space12),
+                IntakeButtons(
+                  onAddFiles: () async {
+                    final files = await pickFiles(videoExtensions.toList());
+                    if (files.isNotEmpty) _addPaths(files);
+                  },
+                  onAddFolder: () async {
+                    final folder = await pickFolder();
+                    if (folder != null) _addPaths([folder]);
+                  },
+                  onClear: _paths.isEmpty || _scanning
+                      ? null
+                      : () => setState(() {
+                            _paths.clear();
+                            _items = [];
+                          }),
+                  extra: [
+                    FilledButton.icon(
+                      onPressed: _paths.isEmpty || _scanning ? null : _scan,
+                      icon: const Icon(Icons.search, size: 17),
+                      label: Text(tr('開始偵測')),
+                    ),
+                    if (_scanning)
+                      TextButton(
+                        onPressed: _cancelRequested
+                            ? null
+                            : () => setState(() => _cancelRequested = true),
+                        child: Text(_cancelRequested ? tr('取消中…') : tr('取消')),
+                      ),
+                    FilledButton.icon(
+                      onPressed: selectedCount == 0 ? null : _exportSelected,
+                      icon: const Icon(Icons.crop, size: 17),
+                      label: Text(trf('裁切選取（{0}）', [selectedCount])),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: space8),
+                Text(
+                  _paths.isEmpty
+                      ? tr('把影片或資料夾拖進來，或用上方按鈕加入')
+                      : trf('已加入 {0} 支影片', [_paths.length]),
+                  style:
+                      TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant),
+                ),
+                if (_scanning) ...[
+                  const SizedBox(height: space12),
+                  LinearProgressIndicator(
+                      value: _total > 0 ? _done / _total : null),
+                  const SizedBox(height: space8),
+                  Text(trf('偵測黑邊 {0}/{1}', [_done, _total]),
+                      style: const TextStyle(fontSize: 12.5)),
+                ],
+                if (_notice != null) ...[
+                  const SizedBox(height: space12),
+                  Text(_notice!,
+                      style: TextStyle(fontSize: 12.5, color: scheme.error)),
+                ],
+              ],
+            ),
           ),
-          const SizedBox(height: space8),
-          Text(
-            _paths.isEmpty
-                ? tr('把影片或資料夾拖進來，或用上方按鈕加入')
-                : trf('已加入 {0} 支影片', [_paths.length]),
-            style:
-                TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant),
-          ),
-          if (_scanning) ...[
-            const SizedBox(height: space12),
-            LinearProgressIndicator(
-                value: _total > 0 ? _done / _total : null),
-            const SizedBox(height: space8),
-            Text(trf('偵測黑邊 {0}/{1}', [_done, _total]),
-                style: const TextStyle(fontSize: 12.5)),
-          ],
-          if (_notice != null) ...[
-            const SizedBox(height: space12),
-            Text(_notice!,
-                style: TextStyle(fontSize: 12.5, color: scheme.error)),
-          ],
-          _section(
-            tr('建議裁切'),
-            _items.where((i) => i.decision.kind == CropKind.auto).toList(),
-          ),
-          _section(
-            tr('需確認'),
-            _items.where((i) => i.decision.kind == CropKind.review).toList(),
-          ),
-          _section(
-            tr('不裁切'),
-            _items.where((i) => i.decision.kind == CropKind.none).toList(),
-          ),
-          const SizedBox(height: space20),
-        ],
-      ),
+        ),
+        ..._sectionSlivers(
+          tr('建議裁切'),
+          _items.where((i) => i.decision.kind == CropKind.auto).toList(),
+        ),
+        ..._sectionSlivers(
+          tr('需確認'),
+          _items.where((i) => i.decision.kind == CropKind.review).toList(),
+        ),
+        ..._sectionSlivers(
+          tr('不裁切'),
+          _items.where((i) => i.decision.kind == CropKind.none).toList(),
+        ),
+        const SliverToBoxAdapter(child: SizedBox(height: space20)),
+      ],
     );
   }
 }

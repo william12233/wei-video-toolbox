@@ -87,7 +87,11 @@ ThemeData wvtTheme() {
           ),
         ),
         textStyle: const WidgetStatePropertyAll(
-          TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+          TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            fontFamilyFallback: ['Noto Sans TC', 'Microsoft JhengHei'],
+          ),
         ),
         visualDensity: VisualDensity.compact,
       ),
@@ -99,7 +103,12 @@ ThemeData wvtTheme() {
             borderRadius: BorderRadius.circular(controlRadius),
           ),
         ),
-        textStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 13)),
+        textStyle: const WidgetStatePropertyAll(
+          TextStyle(
+            fontSize: 13,
+            fontFamilyFallback: ['Noto Sans TC', 'Microsoft JhengHei'],
+          ),
+        ),
         visualDensity: VisualDensity.compact,
       ),
     ),
@@ -159,7 +168,15 @@ ThemeData wvtTheme() {
         foregroundColor: WidgetStatePropertyAll(scheme.onSurface),
         side: WidgetStatePropertyAll(BorderSide(color: scheme.outline)),
         visualDensity: VisualDensity.compact,
-        textStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 13)),
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        ),
+        textStyle: const WidgetStatePropertyAll(
+          TextStyle(
+            fontSize: 13,
+            fontFamilyFallback: ['Noto Sans TC', 'Microsoft JhengHei'],
+          ),
+        ),
       ),
     ),
     sliderTheme: SliderThemeData(

@@ -3,13 +3,13 @@
 /// tracks that do not fit, batch submission to the job queue.
 library;
 
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/design_tokens.dart';
 import '../../app/file_intake.dart';
 import '../../app/shared_widgets.dart';
 import '../../app/tool_registry.dart';
+import '../../core/crash_log.dart';
 import '../../core/engine/engine_locator.dart';
 import '../../core/engine/process_runner.dart';
 import '../../core/fs/output_naming.dart';
@@ -82,7 +82,8 @@ class _RemuxPageState extends State<RemuxPage> {
       final info = await MediaProbe.probe(entry.path);
       entry.info = info;
       entry.plans = planRemux(_target, info);
-    } catch (e) {
+    } catch (e, st) {
+      CrashLog.write('probe failed: ${entry.path}', e, st);
       entry.error = '$e';
     }
     if (mounted) setState(() {});
@@ -113,8 +114,8 @@ class _RemuxPageState extends State<RemuxPage> {
           if (plan.action != TrackAction.undecided) continue;
           plan.action =
               action == TrackAction.convert && plan.convertCodec == null
-              ? TrackAction.drop
-              : action;
+                  ? TrackAction.drop
+                  : action;
         }
       }
     });
@@ -353,12 +354,12 @@ class _RemuxPageState extends State<RemuxPage> {
                           entry.error != null
                               ? tr('讀不到這個檔案的規格')
                               : info == null
-                              ? tr('讀取中…')
-                              : '${info.extension.toUpperCase()} → '
-                                    '${_target.label} · '
-                                    '${formatDuration(info.durationSeconds)} · '
-                                    '${formatBytes(info.sizeBytes)}'
-                                    '${info.firstVideo != null ? ' · ${info.firstVideo!.spec}' : ''}',
+                                  ? tr('讀取中…')
+                                  : '${info.extension.toUpperCase()} → '
+                                      '${_target.label} · '
+                                      '${formatDuration(info.durationSeconds)} · '
+                                      '${formatBytes(info.sizeBytes)}'
+                                      '${info.firstVideo != null ? ' · ${info.firstVideo!.spec}' : ''}',
                           style: TextStyle(
                             fontSize: 11.5,
                             color: entry.error != null
@@ -430,9 +431,8 @@ class _RemuxPageState extends State<RemuxPage> {
               value: plan.action == TrackAction.copy,
               visualDensity: VisualDensity.compact,
               onChanged: (keep) => setState(
-                () => plan.action = keep == true
-                    ? TrackAction.copy
-                    : TrackAction.drop,
+                () => plan.action =
+                    keep == true ? TrackAction.copy : TrackAction.drop,
               ),
             )
           else if (plan.convertCodec == null)
@@ -455,9 +455,8 @@ class _RemuxPageState extends State<RemuxPage> {
                   : {plan.action},
               emptySelectionAllowed: true,
               onSelectionChanged: (selection) => setState(
-                () => plan.action = selection.isEmpty
-                    ? TrackAction.undecided
-                    : selection.first,
+                () => plan.action =
+                    selection.isEmpty ? TrackAction.undecided : selection.first,
               ),
             ),
         ],

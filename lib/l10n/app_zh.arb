@@ -287,5 +287,21 @@
   "p3_285": "黑邊左 {0}% 右 {1}%",
   "p3_286": "黑邊比例異常，需人工確認",
   "p3_287": "（{0} 支沿用指紋紀錄）",
-  "p3_288": "（{0}）與長版「{1}」"
+  "p3_288": "（{0}）與長版「{1}」",
+  "settingsBackup": "設定備份",
+  "exportSettings": "匯出設定",
+  "importSettings": "匯入設定",
+  "settingsExported": "設定已匯出",
+  "settingsImported": "設定已匯入",
+  "backupBadFile": "備份檔格式不對，沒有套用任何設定",
+  "backupTooNew": "這個備份檔是較新版本產生的，請先更新程式",
+  "backupEmpty": "備份檔裡沒有可用的設定",
+  "exportFailed": "匯出失敗",
+  "importFailed": "匯入失敗",
+  "diagnostics": "診斷資訊",
+  "dataFolderPath": "資料資料夾",
+  "errorLog": "錯誤紀錄",
+  "noErrorLog": "沒有錯誤紀錄",
+  "backupHelp": "只匯出設定本身，不含指紋紀錄、路徑或任何個人資料。匯入時整個檔案驗證通過才套用，壞檔不會改到任何設定。",
+  "clearFailed": "清除失敗，紀錄可能還在"
 }

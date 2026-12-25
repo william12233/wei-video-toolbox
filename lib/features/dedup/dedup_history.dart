@@ -76,8 +76,7 @@ class DedupHistory {
       r.samples.length * 27 +
       r.previewBytes;
 
-  int get totalBytes =>
-      records.fold(0, (sum, r) => sum + recordBytes(r));
+  int get totalBytes => records.fold(0, (sum, r) => sum + recordBytes(r));
 
   /// Keep the history bounded: oldest-seen records go first,
   /// records from the scan in progress are never pruned.
@@ -195,8 +194,8 @@ class _Reader {
 
   int i64() {
     _need(8);
-    final v = ByteData.sublistView(_bytes, _pos, _pos + 8)
-        .getInt64(0, Endian.little);
+    final v =
+        ByteData.sublistView(_bytes, _pos, _pos + 8).getInt64(0, Endian.little);
     _pos += 8;
     return v;
   }
@@ -338,8 +337,8 @@ class DedupHistoryStore {
   File get historyFile =>
       File('${dataDir.path}${Platform.pathSeparator}dedup_history.bin');
 
-  Directory get previewsDir => Directory(
-      '${dataDir.path}${Platform.pathSeparator}dedup_previews');
+  Directory get previewsDir =>
+      Directory('${dataDir.path}${Platform.pathSeparator}dedup_previews');
 
   bool get exists => historyFile.existsSync();
 
@@ -357,8 +356,8 @@ class DedupHistoryStore {
       try {
         var bak = File('${file.path}.bak');
         if (await bak.exists()) {
-          bak = File(
-              '${file.path}.${DateTime.now().millisecondsSinceEpoch}.bak');
+          bak =
+              File('${file.path}.${DateTime.now().millisecondsSinceEpoch}.bak');
         }
         await file.rename(bak.path);
       } catch (_) {
@@ -398,20 +397,28 @@ class DedupHistoryStore {
     }
   }
 
-  /// Remove the history file and every preview image.
+  /// Remove the history file and every preview image. Throws
+  /// when something could not be deleted, so the UI never
+  /// claims the history is gone when it is not.
   Future<void> clearAll() async {
+    Object? failure;
     try {
       if (await historyFile.exists()) await historyFile.delete();
-    } catch (_) {}
+    } catch (e) {
+      failure = e;
+    }
     try {
       if (await previewsDir.exists()) {
         await previewsDir.delete(recursive: true);
       }
-    } catch (_) {}
+    } catch (e) {
+      failure ??= e;
+    }
+    if (failure != null) throw failure;
   }
 
-  File _previewFile(String key, int index) => File(
-      '${previewsDir.path}${Platform.pathSeparator}${key}_$index.jpg');
+  File _previewFile(String key, int index) =>
+      File('${previewsDir.path}${Platform.pathSeparator}${key}_$index.jpg');
 
   /// Write contact-sheet frames; returns total bytes written.
   Future<int> writePreview(String key, List<Uint8List> frames) async {
@@ -432,7 +439,9 @@ class DedupHistoryStore {
       if (await file.exists()) {
         try {
           out.add(await file.readAsBytes());
-        } catch (_) {}
+        } catch (_) {
+          // One unreadable preview frame: show the rest.
+        }
       }
     }
     return out;
@@ -443,7 +452,9 @@ class DedupHistoryStore {
       try {
         final file = _previewFile(key, i);
         if (await file.exists()) await file.delete();
-      } catch (_) {}
+      } catch (_) {
+        // Preview cache cleanup is best-effort.
+      }
     }
   }
 }

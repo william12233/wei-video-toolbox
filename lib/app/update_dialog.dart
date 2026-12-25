@@ -5,6 +5,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../core/crash_log.dart';
 import '../core/l10n.dart';
 import '../core/settings/settings_store.dart';
 import '../core/update/update_service.dart';
@@ -12,8 +13,8 @@ import 'design_tokens.dart';
 
 UpdateChannel channelOf(SettingsStore settings) =>
     settings.stringOf('updateChannel', 'stable') == 'preview'
-    ? UpdateChannel.stableAndPreview
-    : UpdateChannel.stable;
+        ? UpdateChannel.stableAndPreview
+        : UpdateChannel.stable;
 
 /// Check silently; show the dialog only when an update exists.
 /// Used at startup (never while jobs are running — the caller
@@ -26,8 +27,9 @@ Future<void> checkUpdateSilently(
     final release = await UpdateService.check(channelOf(settings));
     if (release == null || !context.mounted) return;
     await showUpdateDialog(context, release);
-  } catch (_) {
-    // Silent at startup.
+  } catch (e, st) {
+    // Silent in the UI at startup; trace goes to the crash log.
+    CrashLog.write('silent update check failed', e, st);
   }
 }
 
@@ -62,7 +64,8 @@ Future<void> checkUpdateManually(
     } else {
       await showUpdateDialog(context, release);
     }
-  } catch (_) {
+  } catch (e, st) {
+    CrashLog.write('manual update check failed', e, st);
     if (!context.mounted) return;
     Navigator.of(context).pop();
     await _message(context, tr('檢查更新失敗'));
@@ -118,7 +121,8 @@ class _UpdateDialogState extends State<_UpdateDialog> {
       if (!mounted) return;
       setState(() => _status = tr('安裝中，程式即將關閉…'));
       await UpdateService.installAndExit(file);
-    } catch (_) {
+    } catch (e, st) {
+      CrashLog.write('update download/install failed', e, st);
       if (!mounted) return;
       setState(() {
         _busy = false;

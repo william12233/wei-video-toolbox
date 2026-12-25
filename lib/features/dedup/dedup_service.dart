@@ -14,6 +14,7 @@ library;
 import 'dart:io';
 import 'dart:math' as math;
 
+import '../../core/crash_log.dart';
 import '../../core/fs/output_naming.dart';
 import '../../core/l10n.dart';
 import '../../core/probe/media_probe.dart';
@@ -75,8 +76,7 @@ class DedupService {
 
   /// Probe + stat + quick hash for one file. Null record with
   /// an error string when the file cannot be fingerprinted.
-  Future<({VideoFingerprint? record, String? error, bool fromCache})>
-      _prepare(
+  Future<({VideoFingerprint? record, String? error, bool fromCache})> _prepare(
     String path,
     Map<String, VideoFingerprint> cacheByPath,
   ) async {
@@ -116,7 +116,8 @@ class DedupService {
         samples: const [],
       );
       return (record: record, error: null, fromCache: false);
-    } catch (_) {
+    } catch (e, st) {
+      CrashLog.write('dedup scan failed for $path', e, st);
       return (record: null, error: tr('讀不到這個檔案'), fromCache: false);
     }
   }
@@ -165,7 +166,10 @@ class DedupService {
       return false;
     }
 
-    final missing = [for (final t in denseTimes) if (!covered(t)) t];
+    final missing = [
+      for (final t in denseTimes)
+        if (!covered(t)) t
+    ];
     final extracted = await extractSamples(
       record.path,
       missing,
@@ -286,9 +290,8 @@ class DedupService {
       history = await _loadHistory();
       snapshot = [...history.records];
     }
-    final cacheByPath = isLifetime
-        ? {for (final r in snapshot) r.path: r}
-        : _sessionCache;
+    final cacheByPath =
+        isLifetime ? {for (final r in snapshot) r.path: r} : _sessionCache;
 
     // Phase 1: probe + cache lookup.
     final prepared = List<VideoFingerprint?>.filled(paths.length, null);
@@ -372,8 +375,8 @@ class DedupService {
     final index = FingerprintIndex(records, indexDense: denseFirst);
     final candidatePairs = <(int, int)>{};
     for (var i = 0; i < records.length; i++) {
-      for (final j in index.candidateIndices(records[i],
-          queryDense: denseFirst)) {
+      for (final j
+          in index.candidateIndices(records[i], queryDense: denseFirst)) {
         if (j == i) continue;
         candidatePairs.add(i < j ? (i, j) : (j, i));
       }
@@ -445,8 +448,7 @@ class DedupService {
             continue;
           }
           if (ignored.contains(duplicatePairKey(record, old))) continue;
-          if (sparseCandidate(record.sparseView(), old.sparseView()) ==
-              null) {
+          if (sparseCandidate(record.sparseView(), old.sparseView()) == null) {
             continue;
           }
           record = await _ensureDense(record, isCancelled);
@@ -511,9 +513,7 @@ class DedupService {
       return HistoryMatch(
         current: current,
         history: old,
-        match: confirmed
-            ? verdict
-            : verdict.withKind(DuplicateKind.suspected),
+        match: confirmed ? verdict : verdict.withKind(DuplicateKind.suspected),
         historyExists: exists,
         verdict:
             confirmed ? HistoryVerdict.confirmed : HistoryVerdict.suspected,
@@ -631,12 +631,10 @@ class DedupService {
           final old = snapshot[j];
           if (old.path == record.path) continue;
           if (isMovedCopy(record, old)) continue;
-          if (history.ignoredPairs
-              .contains(duplicatePairKey(record, old))) {
+          if (history.ignoredPairs.contains(duplicatePairKey(record, old))) {
             continue;
           }
-          if (sparseCandidate(record.sparseView(), old.sparseView()) ==
-              null) {
+          if (sparseCandidate(record.sparseView(), old.sparseView()) == null) {
             continue;
           }
           final item = await _judgeAgainstHistory(

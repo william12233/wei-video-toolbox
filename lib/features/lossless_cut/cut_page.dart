@@ -15,6 +15,7 @@ import '../../app/design_tokens.dart';
 import '../../app/file_intake.dart';
 import '../../app/shared_widgets.dart';
 import '../../app/tool_registry.dart';
+import '../../core/crash_log.dart';
 import '../../core/fs/output_naming.dart';
 import '../../core/jobs/job_queue.dart';
 import '../../core/l10n.dart';
@@ -149,7 +150,8 @@ class _LosslessCutPageState extends State<LosslessCutPage> {
           ),
         );
       }
-    } catch (e) {
+    } catch (e, st) {
+      CrashLog.write('cut probe failed: $path', e, st);
       if (gen != _generation || !mounted) return;
       setState(() => _probeError = '$e');
     }
@@ -163,7 +165,8 @@ class _LosslessCutPageState extends State<LosslessCutPage> {
         _keyframes = keyframes;
         _keyframesLoading = false;
       });
-    } catch (e) {
+    } catch (e, st) {
+      CrashLog.write('keyframe probe failed: $path', e, st);
       if (gen != _generation || !mounted) return;
       setState(() {
         _keyframesLoading = false;
@@ -292,8 +295,7 @@ class _LosslessCutPageState extends State<LosslessCutPage> {
         );
         final jobId = jobs.nextId();
         jobs.submit(
-          title:
-              trf('無損剪輯：{0}', [fileNameOf(finalPath)]),
+          title: trf('無損剪輯：{0}', [fileNameOf(finalPath)]),
           kind: JobKind.copy,
           outputDir: outDir,
           run: (ctx) => exportCutSegment(

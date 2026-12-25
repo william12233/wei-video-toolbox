@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/l10n.dart';
 import 'design_tokens.dart';
+import 'shared_widgets.dart';
 
 class _LicenseEntry {
   const _LicenseEntry(this.name, this.detail);
@@ -26,11 +27,27 @@ const _entries = <_LicenseEntry>[
   ),
   _LicenseEntry('MKVToolNix 104.0', 'GPL-2.0\nhttps://mkvtoolnix.download/'),
   _LicenseEntry(
-    'media_kit / libmpv (preview playback)',
-    'MIT / LGPL-2.1-or-later\nhttps://github.com/media-kit/media-kit\n'
-        'https://mpv.io',
+    'media_kit / media_kit_video / media_kit_libs_windows_video',
+    'MIT\nhttps://github.com/media-kit/media-kit',
+  ),
+  _LicenseEntry(
+    'libmpv (preview playback)',
+    'LGPL-2.1-or-later\nhttps://mpv.io',
+  ),
+  _LicenseEntry(
+    'ANGLE (OpenGL ES translation, via media_kit)',
+    'BSD-3-Clause\nhttps://chromium.googlesource.com/angle/angle',
   ),
   _LicenseEntry('Flutter / Dart', 'BSD-3-Clause\nhttps://flutter.dev'),
+  _LicenseEntry(
+      'material_ui', 'BSD-3-Clause\nhttps://pub.dev/packages/material_ui'),
+  _LicenseEntry('file_picker', 'MIT\nhttps://pub.dev/packages/file_picker'),
+  _LicenseEntry(
+    'desktop_drop',
+    'Apache-2.0\nhttps://pub.dev/packages/desktop_drop',
+  ),
+  _LicenseEntry('http', 'BSD-3-Clause\nhttps://pub.dev/packages/http'),
+  _LicenseEntry('crypto', 'BSD-3-Clause\nhttps://pub.dev/packages/crypto'),
 ];
 
 class LicensesPage extends StatelessWidget {
@@ -40,7 +57,15 @@ class LicensesPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: Text(tr('授權'))),
+      appBar: AppBar(
+        // Explicit leading: the framework back button carries a
+        // tooltip, and this app has no tooltips anywhere.
+        leading: SmallIconButton(
+          icon: Icons.arrow_back,
+          onPressed: () => Navigator.of(context).maybePop(),
+        ),
+        title: Text(tr('授權')),
+      ),
       body: ListView.separated(
         padding: const EdgeInsets.all(space14),
         itemCount: _entries.length,

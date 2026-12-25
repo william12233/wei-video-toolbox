@@ -24,10 +24,22 @@ UI 風格、國際化與覆蓋更新流程。
   封裝轉換、探測、抽幀、編碼。
 - **MKVToolNix 104.0**（GPL-2.0）：mkvmerge 封裝、
   mkvpropedit 原地改標籤。
-- **libmpv**（media_kit，第 2 期起）：預覽播放。
+- **libmpv**（media_kit）：預覽播放。
 
 引擎版本與 SHA-256 固定在 `tool/engines.json`，CI 下載時
 驗證雜湊（fail-closed），打包進程式目錄 `engines/`。
+
+## 系統需求與安裝
+
+- Windows 10/11 64 位元（x64）。
+- **安裝版**（`WVT-<version>-setup.exe`）：免管理員權限，
+  裝在使用者自己的 Programs 資料夾；設定與指紋紀錄放在
+  `%APPDATA%/Wei Video Toolbox`，解除安裝不會刪掉資料。
+- **可攜版**（`WVT-<version>-windows-portable.zip`）：解壓即用，
+  資料放在程式旁邊的 `data/`，整個資料夾帶著走。
+- 程式未購買程式碼簽章憑證，第一次執行 Windows SmartScreen
+  可能警告不明發行者，選「仍要執行」即可；應用內更新下載後
+  會以 SHA-256 驗證檔案完整性。
 
 ## 更新
 
@@ -39,10 +51,11 @@ UI 風格、國際化與覆蓋更新流程。
 ## 開發
 
 ```bash
-flutter pub get
+flutter pub get --enforce-lockfile
 flutter analyze
-flutter test
-python3 tool/check_l10n.py   # 硬編碼顯示文字檢查
+flutter test test/core_test.dart test/remux_logic_test.dart test/mkv_logic_test.dart test/cut_logic_test.dart test/dedup_logic_test.dart test/app_test.dart test/settings_backup_test.dart test/ui_self_check_test.dart
+python3 tool/check_l10n.py        # 硬編碼顯示文字檢查
+python3 tool/check_silent_catch.py # 靜默 catch 檢查
 python3 tool/gen_l10n.py     # ARB 改完重新產生字串表
 ```
 

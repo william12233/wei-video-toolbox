@@ -43,7 +43,15 @@ for path in sorted((root / "lib").rglob("*.dart")):
             if not CJK.search(text):
                 continue
             before = code[: match.start()]
-            if TR_CALL.search(before):
+            # trf( may end the previous line (dart format splits
+            # long calls); the source string then starts this line.
+            prev = ""
+            for back in range(lineno - 2, -1, -1):
+                if lines[back].strip():
+                    prev = lines[back].strip()
+                    break
+            multiline_tr = before.strip() == "" and TR_CALL.search(prev)
+            if TR_CALL.search(before) or multiline_tr:
                 if text not in known_sources:
                     errors.append(
                         f"{path.relative_to(root)}:{lineno}: "

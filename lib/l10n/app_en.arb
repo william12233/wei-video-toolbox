@@ -287,5 +287,21 @@
   "p3_285": "bars left {0}% right {1}%",
   "p3_286": "Unusual bar proportions; check manually",
   "p3_287": " ({0} reused from history)",
-  "p3_288": " ({0}) and longer \"{1}\""
+  "p3_288": " ({0}) and longer \"{1}\"",
+  "settingsBackup": "Settings backup",
+  "exportSettings": "Export settings",
+  "importSettings": "Import settings",
+  "settingsExported": "Settings exported",
+  "settingsImported": "Settings imported",
+  "backupBadFile": "That backup file is not valid; nothing was applied",
+  "backupTooNew": "This backup was made by a newer version; update the app first",
+  "backupEmpty": "No usable settings in that backup file",
+  "exportFailed": "Export failed",
+  "importFailed": "Import failed",
+  "diagnostics": "Diagnostics",
+  "dataFolderPath": "Data folder",
+  "errorLog": "Error log",
+  "noErrorLog": "No errors logged",
+  "backupHelp": "Exports settings only — no fingerprint history, paths, or personal data. Import validates the whole file first; a bad file changes nothing.",
+  "clearFailed": "Clear failed; records may still exist"
 }

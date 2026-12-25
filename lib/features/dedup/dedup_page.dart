@@ -187,9 +187,8 @@ class _DedupPageState extends State<DedupPage> {
   String _matchLine(DuplicateMatch match) {
     final short = match.shorter;
     final long = match.longer;
-    final evidence =
-        trf('匹配 {0}/{1} 個取樣畫面，', [match.matched, match.usable]) +
-            trf('覆蓋短版 {0}%', [(match.coverage * 100).round()]);
+    final evidence = trf('匹配 {0}/{1} 個取樣畫面，', [match.matched, match.usable]) +
+        trf('覆蓋短版 {0}%', [(match.coverage * 100).round()]);
     return switch (match.kind) {
       DuplicateKind.exactFile =>
         trf('「{0}」與「{1}」檔案內容完全相同', [short.name, long.name]),
@@ -206,9 +205,11 @@ class _DedupPageState extends State<DedupPage> {
               formatDuration(long.durationSec - short.durationSec),
               evidence
             ]),
-      DuplicateKind.speedVariant =>
-        '${trf('同內容，速度不同：短版「{0}」', [short.name])}'
-            '${trf('（{0}）與長版「{1}」', [formatDuration(short.durationSec), long.name])}'
+      DuplicateKind.speedVariant => '${trf('同內容，速度不同：短版「{0}」', [short.name])}'
+            '${trf('（{0}）與長版「{1}」', [
+              formatDuration(short.durationSec),
+              long.name
+            ])}'
             '（${formatDuration(long.durationSec)}）。$evidence',
       DuplicateKind.suspected =>
         trf('疑似重複：短版「{0}」與「{1}」，{2}。', [short.name, long.name, evidence]) +
@@ -257,9 +258,7 @@ class _DedupPageState extends State<DedupPage> {
                 Text(
                   trf('共 {0}。這是永久刪除，不進資源回收筒，刪除後不可復原。',
                           [formatBytes(totalBytes)]) +
-                      (_lifetime
-                          ? tr('指紋紀錄會保留，之後又出現相同影片時會提醒你。')
-                          : ''),
+                      (_lifetime ? tr('指紋紀錄會保留，之後又出現相同影片時會提醒你。') : ''),
                   style: const TextStyle(fontSize: 12.5),
                 ),
               ],
@@ -302,9 +301,8 @@ class _DedupPageState extends State<DedupPage> {
     setState(() {
       final result = _result;
       if (result != null) {
-        final remaining = result.records
-            .where((r) => File(r.path).existsSync())
-            .toList();
+        final remaining =
+            result.records.where((r) => File(r.path).existsSync()).toList();
         final matches = [
           for (final g in result.groups)
             ...g.matches.where((m) =>
@@ -353,144 +351,157 @@ class _DedupPageState extends State<DedupPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(space14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(tr('重複檢查'),
-                    style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height: space8),
-                // Current scope, always visible: never let the
-                // user think history is being kept when it is not.
-                SettingsCard(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: space8, vertical: 6),
-                      child: Row(
+          child: CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding:
+                    const EdgeInsets.fromLTRB(space14, space14, space14, 0),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(tr('重複檢查'),
+                          style: Theme.of(context).textTheme.titleLarge),
+                      const SizedBox(height: space8),
+                      // Current scope, always visible: never let the
+                      // user think history is being kept when it is not.
+                      SettingsCard(
                         children: [
-                          _badge(
-                            _lifetime ? tr('生涯去重') : tr('只做當下'),
-                            strong: true,
-                          ),
-                          const SizedBox(width: space8),
-                          Expanded(
-                            child: Text(
-                              _lifetime
-                                  ? tr('掃過的影片會記住完整指紋，之後跟全部舊紀錄（含已刪除）比對')
-                                  : tr('只比這次選的檔案，不讀也不寫指紋紀錄'),
-                              style: TextStyle(
-                                  fontSize: 12,
-                                  color: scheme.onSurfaceVariant),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: space8, vertical: 6),
+                            child: Row(
+                              children: [
+                                _badge(
+                                  _lifetime ? tr('生涯去重') : tr('只做當下'),
+                                  strong: true,
+                                ),
+                                const SizedBox(width: space8),
+                                Expanded(
+                                  child: Text(
+                                    _lifetime
+                                        ? tr('掃過的影片會記住完整指紋，之後跟全部舊紀錄（含已刪除）比對')
+                                        : tr('只比這次選的檔案，不讀也不寫指紋紀錄'),
+                                    style: TextStyle(
+                                        fontSize: 12,
+                                        color: scheme.onSurfaceVariant),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
                         ],
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: space12),
-                SegmentedButton<_Mode>(
-                  showSelectedIcon: false,
-                  segments: [
-                    ButtonSegment(
-                        value: _Mode.scan, label: Text(tr('檢查這批檔案'))),
-                    ButtonSegment(
-                      value: _Mode.compare,
-                      label: Text(tr('比對舊紀錄')),
-                      enabled: _lifetime,
-                    ),
-                  ],
-                  selected: {_mode},
-                  onSelectionChanged: _running
-                      ? null
-                      : (selection) =>
-                          setState(() => _mode = selection.first),
-                ),
-                if (!_lifetime) ...[
-                  const SizedBox(height: space8),
-                  Text(
-                    tr('「比對舊紀錄」需要生涯去重：只做當下不保存指紋，沒有舊紀錄可比。到設定把比對範圍改成生涯去重即可使用。'),
-                    style: TextStyle(
-                        fontSize: 12, color: scheme.onSurfaceVariant),
-                  ),
-                ],
-                const SizedBox(height: space12),
-                IntakeButtons(
-                  onAddFiles: () async {
-                    final files =
-                        await pickFiles(videoExtensions.toList());
-                    if (files.isNotEmpty) _addPaths(files);
-                  },
-                  onAddFolder: () async {
-                    final folder = await pickFolder();
-                    if (folder != null) _addPaths([folder]);
-                  },
-                  onClear: _paths.isEmpty || _running
-                      ? null
-                      : () => setState(() {
-                            _paths.clear();
-                            _result = null;
-                            _compareItems = [];
-                            _selected.clear();
-                          }),
-                  extra: [
-                    FilledButton.icon(
-                      onPressed: _paths.isEmpty || _running ? null : _run,
-                      icon: const Icon(Icons.search, size: 17),
-                      label: Text(_mode == _Mode.scan
-                          ? tr('開始檢查')
-                          : tr('開始比對')),
-                    ),
-                    if (_running)
-                      TextButton(
-                        onPressed: _cancelRequested
-                            ? null
-                            : () => setState(() => _cancelRequested = true),
-                        child: Text(_cancelRequested ? tr('取消中…') : tr('取消')),
+                      const SizedBox(height: space12),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: SegmentedButton<_Mode>(
+                          showSelectedIcon: false,
+                          segments: [
+                            ButtonSegment(
+                                value: _Mode.scan, label: Text(tr('檢查這批檔案'))),
+                            ButtonSegment(
+                              value: _Mode.compare,
+                              label: Text(tr('比對舊紀錄')),
+                              enabled: _lifetime,
+                            ),
+                          ],
+                          selected: {_mode},
+                          onSelectionChanged: _running
+                              ? null
+                              : (selection) =>
+                                  setState(() => _mode = selection.first),
+                        ),
                       ),
-                  ],
-                ),
-                const SizedBox(height: space8),
-                Text(
-                  _paths.isEmpty
-                      ? tr('把影片或資料夾拖進來，或用上方按鈕加入')
-                      : trf('已加入 {0} 支影片', [_paths.length]),
-                  style: TextStyle(
-                      fontSize: 12.5, color: scheme.onSurfaceVariant),
-                ),
-                if (_running || _completing) ...[
-                  const SizedBox(height: space12),
-                  LinearProgressIndicator(
-                    value: _total > 0 ? _done / _total : null,
+                      if (!_lifetime) ...[
+                        const SizedBox(height: space8),
+                        Text(
+                          tr('「比對舊紀錄」需要生涯去重：只做當下不保存指紋，沒有舊紀錄可比。到設定把比對範圍改成生涯去重即可使用。'),
+                          style: TextStyle(
+                              fontSize: 12, color: scheme.onSurfaceVariant),
+                        ),
+                      ],
+                      const SizedBox(height: space12),
+                      IntakeButtons(
+                        onAddFiles: () async {
+                          final files =
+                              await pickFiles(videoExtensions.toList());
+                          if (files.isNotEmpty) _addPaths(files);
+                        },
+                        onAddFolder: () async {
+                          final folder = await pickFolder();
+                          if (folder != null) _addPaths([folder]);
+                        },
+                        onClear: _paths.isEmpty || _running
+                            ? null
+                            : () => setState(() {
+                                  _paths.clear();
+                                  _result = null;
+                                  _compareItems = [];
+                                  _selected.clear();
+                                }),
+                        extra: [
+                          FilledButton.icon(
+                            onPressed: _paths.isEmpty || _running ? null : _run,
+                            icon: const Icon(Icons.search, size: 17),
+                            label: Text(
+                                _mode == _Mode.scan ? tr('開始檢查') : tr('開始比對')),
+                          ),
+                          if (_running)
+                            TextButton(
+                              onPressed: _cancelRequested
+                                  ? null
+                                  : () =>
+                                      setState(() => _cancelRequested = true),
+                              child: Text(
+                                  _cancelRequested ? tr('取消中…') : tr('取消')),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: space8),
+                      Text(
+                        _paths.isEmpty
+                            ? tr('把影片或資料夾拖進來，或用上方按鈕加入')
+                            : trf('已加入 {0} 支影片', [_paths.length]),
+                        style: TextStyle(
+                            fontSize: 12.5, color: scheme.onSurfaceVariant),
+                      ),
+                      if (_running || _completing) ...[
+                        const SizedBox(height: space12),
+                        LinearProgressIndicator(
+                          value: _total > 0 ? _done / _total : null,
+                        ),
+                        const SizedBox(height: space8),
+                        Text(
+                          _completing
+                              ? trf('結果已完成，正在補齊完整指紋（為了之後比對舊紀錄）{0}/{1}',
+                                  [_done, _total])
+                              : trf('{0} {1}/{2}', [_phase, _done, _total]),
+                          style: const TextStyle(fontSize: 12.5),
+                        ),
+                      ],
+                      if (_notice != null) ...[
+                        const SizedBox(height: space12),
+                        Text(_notice!,
+                            style:
+                                TextStyle(fontSize: 12.5, color: scheme.error)),
+                      ],
+                    ],
                   ),
-                  const SizedBox(height: space8),
-                  Text(
-                    _completing
-                        ? trf('結果已完成，正在補齊完整指紋（為了之後比對舊紀錄）{0}/{1}',
-                            [_done, _total])
-                        : trf('{0} {1}/{2}', [_phase, _done, _total]),
-                    style: const TextStyle(fontSize: 12.5),
-                  ),
-                ],
-                if (_notice != null) ...[
-                  const SizedBox(height: space12),
-                  Text(_notice!,
-                      style: TextStyle(fontSize: 12.5, color: scheme.error)),
-                ],
-                if (_mode == _Mode.scan && result != null && !_running)
-                  ..._scanResults(result),
-                if (_mode == _Mode.compare && !_running)
-                  ..._compareResults(),
-                const SizedBox(height: space20),
-              ],
-            ),
+                ),
+              ),
+              if (_mode == _Mode.scan && result != null && !_running)
+                ..._scanResultSlivers(result),
+              if (_mode == _Mode.compare && !_running)
+                ..._compareResultSlivers(),
+              const SliverToBoxAdapter(child: SizedBox(height: space20)),
+            ],
           ),
         ),
         if (_selected.isNotEmpty)
           Container(
-            padding: const EdgeInsets.fromLTRB(space14, space8, space14, space12),
+            padding:
+                const EdgeInsets.fromLTRB(space14, space8, space14, space12),
             decoration: BoxDecoration(
               border: Border(top: BorderSide(color: scheme.outlineVariant)),
             ),
@@ -504,8 +515,7 @@ class _DedupPageState extends State<DedupPage> {
                   ),
                 ),
                 FilledButton(
-                  style: FilledButton.styleFrom(
-                      backgroundColor: scheme.error),
+                  style: FilledButton.styleFrom(backgroundColor: scheme.error),
                   onPressed: () => _deleteSelected(pool),
                   child: Text(tr('刪除選取')),
                 ),
@@ -516,225 +526,264 @@ class _DedupPageState extends State<DedupPage> {
     );
   }
 
-  List<Widget> _scanResults(DedupScanResult result) {
+  Widget _padSliver(Widget child, {double top = 0}) {
+    return SliverPadding(
+      padding: EdgeInsets.fromLTRB(space14, top, space14, 0),
+      sliver: SliverToBoxAdapter(child: child),
+    );
+  }
+
+  /// Result sections as slivers: group/history/compare cards
+  /// build lazily so large folders scroll without building
+  /// every card up front.
+  List<Widget> _scanResultSlivers(DedupScanResult result) {
     final scheme = Theme.of(context).colorScheme;
     return [
-      const SizedBox(height: space12),
-      Text(
-        trf('檢查 {0} 支 · 重複 {1} 組 · 與舊紀錄重複 {2} 支 · 無法完整檢查 {3} 支',
-            [
-              result.records.length + result.failures.length,
-              result.groups.length,
-              result.historyMatches.length,
-              result.failures.length,
-            ]) +
-            (result.fromCache > 0
-                ? trf('（{0} 支沿用指紋紀錄）', [result.fromCache])
-                : ''),
-        style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant),
+      _padSliver(
+        Text(
+          trf('檢查 {0} 支 · 重複 {1} 組 · 與舊紀錄重複 {2} 支 · 無法完整檢查 {3} 支', [
+                result.records.length + result.failures.length,
+                result.groups.length,
+                result.historyMatches.length,
+                result.failures.length,
+              ]) +
+              (result.fromCache > 0
+                  ? trf('（{0} 支沿用指紋紀錄）', [result.fromCache])
+                  : ''),
+          style: TextStyle(fontSize: 12.5, color: scheme.onSurfaceVariant),
+        ),
+        top: space12,
       ),
       if (result.groups.isNotEmpty) ...[
-        const SizedBox(height: space12),
-        SectionTitle(tr('這批檔案裡重複')),
-        for (final group in result.groups)
-          Card(
-            margin: const EdgeInsets.only(bottom: space12),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final match in group.matches)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 5),
-                      child: Text(_matchLine(match),
-                          style:
-                              const TextStyle(fontSize: 12.5, height: 1.45)),
-                    ),
-                  for (final record in group.records)
-                    _fileRow(record, group: group),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: () async {
-                        final service = _service;
-                        if (service != null) {
-                          for (final match in group.matches) {
-                            await service.ignorePair(
-                                match.shorter, match.longer);
-                          }
-                        }
-                        if (!mounted) return;
-                        setState(() {
-                          _selected.removeAll(
-                              group.records.map((r) => r.path));
-                          final matches = [
-                            for (final g in result.groups)
-                              if (!identical(g, group)) ...g.matches,
-                          ];
-                          _result = DedupScanResult(
-                            records: result.records,
-                            groups: groupDuplicates(result.records, matches),
-                            historyMatches: result.historyMatches,
-                            failures: result.failures,
-                            fromCache: result.fromCache,
-                            elapsedMs: result.elapsedMs,
-                            cancelled: result.cancelled,
-                            historyCorrupted: result.historyCorrupted,
-                          );
-                        });
-                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                          content: Text(tr('已忽略這組，之後不再提醒')),
-                        ));
-                      },
-                      child: Text(tr('不是重複，忽略這組')),
-                    ),
+        _padSliver(SectionTitle(tr('這批檔案裡重複')), top: space12),
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: space14),
+          sliver: SliverList.builder(
+            itemCount: result.groups.length,
+            itemBuilder: (_, i) {
+              final group = result.groups[i];
+              return Card(
+                margin: const EdgeInsets.only(bottom: space12),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final match in group.matches)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 5),
+                          child: Text(_matchLine(match),
+                              style: const TextStyle(
+                                  fontSize: 12.5, height: 1.45)),
+                        ),
+                      for (final record in group.records)
+                        _fileRow(record, group: group),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: () async {
+                            final service = _service;
+                            if (service != null) {
+                              for (final match in group.matches) {
+                                await service.ignorePair(
+                                    match.shorter, match.longer);
+                              }
+                            }
+                            if (!mounted) return;
+                            setState(() {
+                              _selected
+                                  .removeAll(group.records.map((r) => r.path));
+                              final matches = [
+                                for (final g in result.groups)
+                                  if (!identical(g, group)) ...g.matches,
+                              ];
+                              _result = DedupScanResult(
+                                records: result.records,
+                                groups:
+                                    groupDuplicates(result.records, matches),
+                                historyMatches: result.historyMatches,
+                                failures: result.failures,
+                                fromCache: result.fromCache,
+                                elapsedMs: result.elapsedMs,
+                                cancelled: result.cancelled,
+                                historyCorrupted: result.historyCorrupted,
+                              );
+                            });
+                            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                              content: Text(tr('已忽略這組，之後不再提醒')),
+                            ));
+                          },
+                          child: Text(tr('不是重複，忽略這組')),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
+                ),
+              );
+            },
           ),
+        ),
       ],
       if (result.historyMatches.isNotEmpty) ...[
-        const SizedBox(height: space12),
-        SectionTitle(tr('與舊紀錄重複')),
-        for (final item in result.historyMatches)
-          Card(
-            margin: const EdgeInsets.only(bottom: space12),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _historyInfo(item),
-                  _fileRow(item.current),
-                  _storedContactRow(item.history, tr('舊影片預覽')),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: () async {
-                        await _service?.ignorePair(
-                            item.current, item.history);
-                        if (!mounted) return;
-                        setState(() {
-                          _result = DedupScanResult(
-                            records: result.records,
-                            groups: result.groups,
-                            historyMatches: result.historyMatches
-                                .where((h) => !identical(h, item))
-                                .toList(),
-                            failures: result.failures,
-                            fromCache: result.fromCache,
-                            elapsedMs: result.elapsedMs,
-                            cancelled: result.cancelled,
-                            historyCorrupted: result.historyCorrupted,
-                          );
-                        });
-                      },
-                      child: Text(tr('不再提醒這組')),
-                    ),
+        _padSliver(SectionTitle(tr('與舊紀錄重複')), top: space12),
+        SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: space14),
+          sliver: SliverList.builder(
+            itemCount: result.historyMatches.length,
+            itemBuilder: (_, i) {
+              final item = result.historyMatches[i];
+              return Card(
+                margin: const EdgeInsets.only(bottom: space12),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _historyInfo(item),
+                      _fileRow(item.current),
+                      _storedContactRow(item.history, tr('舊影片預覽')),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: () async {
+                            await _service?.ignorePair(
+                                item.current, item.history);
+                            if (!mounted) return;
+                            setState(() {
+                              _result = DedupScanResult(
+                                records: result.records,
+                                groups: result.groups,
+                                historyMatches: result.historyMatches
+                                    .where((h) => !identical(h, item))
+                                    .toList(),
+                                failures: result.failures,
+                                fromCache: result.fromCache,
+                                elapsedMs: result.elapsedMs,
+                                cancelled: result.cancelled,
+                                historyCorrupted: result.historyCorrupted,
+                              );
+                            });
+                          },
+                          child: Text(tr('不再提醒這組')),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
+                ),
+              );
+            },
           ),
+        ),
       ],
       if (result.groups.isEmpty && result.historyMatches.isEmpty)
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 28),
-          child: Center(child: Text(tr('沒有發現重複影片'))),
+        _padSliver(
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 28),
+            child: Center(child: Text(tr('沒有發現重複影片'))),
+          ),
         ),
       if (result.failures.isNotEmpty) ...[
-        const SizedBox(height: space12),
-        SectionTitle(tr('無法完整檢查')),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(space12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  tr('以下影片指紋不完整，不會被當成「確定不重複」；下次檢查會再試。'),
-                  style: TextStyle(
-                      fontSize: 11.5, color: scheme.onSurfaceVariant),
+        _padSliver(SectionTitle(tr('無法完整檢查')), top: space12),
+        _padSliver(
+          Text(
+            tr('以下影片指紋不完整，不會被當成「確定不重複」；下次檢查會再試。'),
+            style: TextStyle(fontSize: 11.5, color: scheme.onSurfaceVariant),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(space14, space8, space14, 0),
+          sliver: SliverList.builder(
+            itemCount: result.failures.length,
+            itemBuilder: (_, i) {
+              final failure = result.failures[i];
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 5),
+                child: Text(
+                  trf('{0}（{1}）', [failure.name, tr(failure.error)]),
+                  style: const TextStyle(fontSize: 12.5),
                 ),
-                const SizedBox(height: space8),
-                for (final failure in result.failures)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 5),
-                    child: Text(
-                      trf('{0}（{1}）', [failure.name, tr(failure.error)]),
-                      style: const TextStyle(fontSize: 12.5),
-                    ),
-                  ),
-              ],
-            ),
+              );
+            },
           ),
         ),
       ],
     ];
   }
 
-  List<Widget> _compareResults() {
+  List<Widget> _compareResultSlivers() {
     if (_compareItems.isEmpty && _compareFailures.isEmpty) return const [];
     return [
-      const SizedBox(height: space12),
-      SectionTitle(tr('比對結果')),
-      for (final item in _compareItems)
-        Card(
-          margin: const EdgeInsets.only(bottom: space12),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (item.verdict == HistoryVerdict.none)
-                  _badge(tr('與舊紀錄無重複'), strong: true),
-                _fileRow(item.current),
-                if (item.best != null) ...[
-                  _historyInfo(item.best!),
-                  const SizedBox(height: space8),
-                  _storedContactRow(item.best!.history, tr('舊影片預覽')),
-                  const SizedBox(height: space8),
-                  _contactRow(item.contactFrames, tr('這支影片預覽')),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: () async {
-                        await _service?.ignorePair(
-                            item.current, item.best!.history);
-                        if (!mounted) return;
-                        setState(() {
-                          _compareItems = [
-                            for (final other in _compareItems)
-                              if (identical(other, item))
-                                HistoryCompareItem(
-                                  current: other.current,
-                                  verdict: HistoryVerdict.none,
-                                  contactFrames: other.contactFrames,
-                                )
-                              else
-                                other,
-                          ];
-                        });
-                      },
-                      child: Text(tr('不再提醒這組')),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
+      _padSliver(SectionTitle(tr('比對結果')), top: space12),
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: space14),
+        sliver: SliverList.builder(
+          itemCount: _compareItems.length,
+          itemBuilder: (_, i) {
+            final item = _compareItems[i];
+            return Card(
+              margin: const EdgeInsets.only(bottom: space12),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (item.verdict == HistoryVerdict.none)
+                      _badge(tr('與舊紀錄無重複'), strong: true),
+                    _fileRow(item.current),
+                    if (item.best != null) ...[
+                      _historyInfo(item.best!),
+                      const SizedBox(height: space8),
+                      _storedContactRow(item.best!.history, tr('舊影片預覽')),
+                      const SizedBox(height: space8),
+                      _contactRow(item.contactFrames, tr('這支影片預覽')),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: () async {
+                            await _service?.ignorePair(
+                                item.current, item.best!.history);
+                            if (!mounted) return;
+                            setState(() {
+                              _compareItems = [
+                                for (final other in _compareItems)
+                                  if (identical(other, item))
+                                    HistoryCompareItem(
+                                      current: other.current,
+                                      verdict: HistoryVerdict.none,
+                                      contactFrames: other.contactFrames,
+                                    )
+                                  else
+                                    other,
+                              ];
+                            });
+                          },
+                          child: Text(tr('不再提醒這組')),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            );
+          },
         ),
-      for (final failure in _compareFailures)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 5),
-          child: Text(
-            trf('{0}（{1}）', [failure.name, tr(failure.error)]),
-            style: const TextStyle(fontSize: 12.5),
-          ),
+      ),
+      SliverPadding(
+        padding: const EdgeInsets.symmetric(horizontal: space14),
+        sliver: SliverList.builder(
+          itemCount: _compareFailures.length,
+          itemBuilder: (_, i) {
+            final failure = _compareFailures[i];
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 5),
+              child: Text(
+                trf('{0}（{1}）', [failure.name, tr(failure.error)]),
+                style: const TextStyle(fontSize: 12.5),
+              ),
+            );
+          },
         ),
+      ),
     ];
   }
 }
-

@@ -36,6 +36,13 @@ foreach ($exe in $manifest.ffmpeg.keep) {
   Copy-Item $found.FullName (Join-Path $OutDir $exe) -Force
 }
 
+# Ship the FFmpeg license text beside the exes (GPL).
+$ffmpegLicense = Get-ChildItem $ffmpegDir -Recurse -File |
+  Where-Object { $_.Name -match '^(LICENSE|COPYING)' } |
+  Select-Object -First 1
+if (-not $ffmpegLicense) { throw "ffmpeg license file not found in archive" }
+Copy-Item $ffmpegLicense.FullName (Join-Path $OutDir "ffmpeg-LICENSE.txt") -Force
+
 # MKVToolNix: keep exes together with their DLLs/data files.
 $mkvDir = Get-VerifiedArchive $manifest.mkvtoolnix "mkvtoolnix"
 $mkvmerge = Get-ChildItem $mkvDir -Recurse -Filter "mkvmerge.exe" | Select-Object -First 1
@@ -53,4 +60,9 @@ if (($encoders -join "`n") -notmatch "libx264") { throw "ffmpeg build lacks libx
 & (Join-Path $OutDir "ffprobe.exe") -hide_banner -version | Select-Object -First 1
 & (Join-Path $mkvDest "mkvmerge.exe") --version
 & (Join-Path $mkvDest "mkvpropedit.exe") --version
+if (-not (Test-Path (Join-Path $OutDir "ffmpeg-LICENSE.txt"))) { throw "ffmpeg license missing" }
+$mkvLicense = Get-ChildItem $mkvDest -File |
+  Where-Object { $_.Name -match '^(LICENSE|COPYING)' } |
+  Select-Object -First 1
+if (-not $mkvLicense) { throw "MKVToolNix license file missing" }
 Write-Host "Engines staged in $OutDir"

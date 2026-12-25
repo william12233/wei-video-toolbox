@@ -98,7 +98,9 @@ Future<Directory> _workDir(String finalPath, String jobId) async {
 Future<void> _cleanup(Directory dir) async {
   try {
     if (await dir.exists()) await dir.delete(recursive: true);
-  } catch (_) {}
+  } catch (_) {
+    // Best-effort temp-dir cleanup after export.
+  }
 }
 
 int? _estimatedBytes(MediaInfo info, double seconds, double sourceDuration) {
